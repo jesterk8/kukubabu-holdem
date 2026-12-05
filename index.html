@@ -660,6 +660,56 @@ const PEER_OPTS = { debug:0, config:{ iceServers:[
   { urls:'turn:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject' },
   { urls:'turn:openrelay.metered.ca:443?transport=tcp', username:'openrelayproject', credential:'openrelayproject' }
 ] } };
+// Transport: on Cloudflare the page talks to a small relay (/api/ws). Elsewhere it falls back to PeerJS.
+const RELAY = (LOCAL || !/^https?:$/.test(location.protocol)) ? Promise.resolve(false) : new Promise(res => {
+  const t = setTimeout(() => res(false), 3000);
+  fetch('/api/ping', { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(x => { clearTimeout(t); res(x === 'ok'); }, () => { clearTimeout(t); res(false); });
+});
+function wsUrl(code, role, extra){ return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws?room=' + encodeURIComponent(code) + '&role=' + role + extra; }
+function hostKey(code){ let k = sget(localStorage, 'kuku-key-' + code); if (!k){ k = rid(24); sset(localStorage, 'kuku-key-' + code, k); } return k; }
+function relayHost(code){
+  return new Promise((res, rej) => {
+    let ws = null, done = false;
+    const api = { send(cid, msg){ if (ws && ws.readyState === 1) ws.send(JSON.stringify({ to:cid, msg })); } };
+    function open(){
+      ws = new WebSocket(wsUrl(code, 'host', '&key=' + encodeURIComponent(hostKey(code))));
+      ws.onmessage = e => {
+        let m; try { m = JSON.parse(e.data); } catch(_){ return; }
+        if (m.t === '_hostok'){ if (!done){ done = true; res(api); } else if (G) { G.players.forEach(p => { if (p.id !== hostId() && !p.bot) p.connected = false; }); sync(); } return; }
+        if (m.leave){ hostLeave(m.from); return; }
+        if (m.from) hostMsg(m.from, m.msg);
+      };
+      ws.onclose = e => {
+        if (e.code === 4003){ if (!done){ done = true; rej(new Error('That table code belongs to someone else.')); } return; }
+        if (e.code === 4000) return; // replaced by a newer tab of yours
+        setTimeout(open, 1500);
+      };
+    }
+    open();
+    setInterval(() => api.send('_', { t:'ping' }), 25000);
+    setTimeout(() => { if (!done){ done = true; rej(new Error('Could not reach the game server.')); } }, 12000);
+  });
+}
+function relayClient(code, onMsg, onStatus){
+  let ws = null;
+  const join = () => api.send({ t:'join', cid:CID, name:MYNAME });
+  const api = { send(msg){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); } };
+  function open(){
+    ws = new WebSocket(wsUrl(code, 'client', '&cid=' + encodeURIComponent(CID)));
+    ws.onopen = join;
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch(_){ return; }
+      if (m.t === '_hello'){ onStatus(m.host ? '' : 'Can\'t find table ' + code + '. Is the host\'s tab still open? Waiting for them…'); return; }
+      if (m.t === '_hostup'){ onStatus(''); join(); return; }
+      if (m.t === '_hostgone'){ onStatus('The host lost connection. Waiting for them to come back…'); return; }
+      onMsg(m);
+    };
+    ws.onclose = () => { onStatus('Lost connection. Reconnecting…'); setTimeout(open, 1500); };
+  }
+  open();
+  setInterval(() => api.send({ t:'ping' }), 25000);
+  return api;
+}
 function hostNet(code){
   if (LOCAL){
     const bc = new BroadcastChannel('kuku-' + code);
@@ -759,7 +809,7 @@ function render(v){
     const si = Math.round(rel * 10 / Math.max(n,1)) % 10;
     used[si] = true;
     const [x, y] = SLOTS[si];
-    const top = y < 60;
+    const top = y < 120;
     let cards = '';
     if (p.inHand && !p.folded) cards = p.cards ? p.cards.map(c => cardHTML(c, { xray:p.xray, win:win.has(c) })).join('') : cardHTML(null) + cardHTML(null);
     else if (p.inHand && p.folded && p.id === v.me && p.cards) cards = p.cards.map(c => cardHTML(c)).join('');
@@ -995,7 +1045,7 @@ async function becomeHost(code, restored, offline){
   ROLE = 'host'; CODE = code;
   $('#lobbyMsg').textContent = 'Opening table…';
   if (offline) NET = { send(){} };
-  else try { NET = await hostNet(code); }
+  else try { NET = (await RELAY) ? await relayHost(code) : await hostNet(code); }
   catch(e){ $('#lobbyMsg').textContent = e.type === 'unavailable-id' ? 'That table code is taken. Try again.' : ('Could not open the table: ' + (e.message || e.type || e)); ROLE = null; return; }
   if (!restored){
     G = newGame();
@@ -1016,21 +1066,27 @@ $('#botBtn').onclick = async () => {
   sync();
 };
 $('#createBtn').onclick = () => { const n = getName(); if (!n) return; MYNAME = n; becomeHost(rid(5)); };
-$('#joinBtn').onclick = () => {
+$('#joinBtn').onclick = async () => {
   const n = getName(); if (!n) return; MYNAME = n;
   const code = $('#codeIn').value.trim().toUpperCase(); if (!code){ $('#lobbyMsg').textContent = 'Enter the table code.'; return; }
-  ROLE = 'client'; CODE = code;
+  ROLE = 'client'; CODE = code; sset(sessionStorage, 'kuku-joined', code);
   try { history.replaceState(null, '', '?t=' + code + (LOCAL ? '&local=1' : '')); } catch(e){}
   enterGame();
   $('#waitPill .h').textContent = 'Joining table ' + code + '…';
   $('#waitPill .s').textContent = 'Connecting to the host';
   $('#copyBtn2').classList.add('hidden'); $('#settingsBtn').classList.add('hidden');
-  NET = clientNet(code, m => {
+  const mk = (await RELAY) ? relayClient : clientNet;
+  NET = mk(code, m => {
     if (m.t === 'state') render(m.v);
     else if (m.t === 'full') $('#status').textContent = 'The table is full.';
   }, s => { if (!V){ $('#waitPill .s').textContent = s || 'Connected. Waiting for the table…'; } else $('#status').textContent = s; });
 };
 $('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#joinBtn').click(); });
+// player coming back after a refresh: rejoin straight away
+(function(){
+  const code = (PARAMS.get('t') || '').toUpperCase();
+  if (code && PARAMS.get('host') !== '1' && sget(sessionStorage, 'kuku-joined') === code && $('#nameIn').value.trim()) setTimeout(() => $('#joinBtn').click(), 0);
+})();
 // host coming back after a refresh
 (function(){
   const code = (PARAMS.get('t') || '').toUpperCase();
