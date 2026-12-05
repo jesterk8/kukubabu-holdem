@@ -30,7 +30,7 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 #lobbyMsg{color:var(--red);margin-top:12px;min-height:20px;font-size:14px;text-align:center}
 /* stage */
 #game{position:fixed;inset:0;background:var(--bg) radial-gradient(ellipse at 50% 40%,#2f2f2f 0%,#232323 70%)}
-#stage{position:absolute;left:50%;top:50%;width:1512px;height:801px;transform-origin:center center}
+#stage{position:absolute;left:50%;top:50%;width:1512px;height:801px;transform-origin:center center;transform:translate(-50%,-50%) scale(.6)}
 #logo{position:absolute;left:44px;top:0;background:#3c3c3c;padding:5px 10px 4px;border-radius:0 0 4px 4px;font-weight:900;font-size:13px;letter-spacing:1.5px;user-select:none;cursor:default}
 #logo span{color:var(--gold)}
 #menu{position:absolute;z-index:5;left:57px;top:30px;width:77px;border:1px solid #555;border-radius:4px;padding:6px 0}
@@ -606,7 +606,7 @@ function finishHand(){
 // ---- views ----
 function viewFor(pid, xray){
   const H = G.hand;
-  const v = { me:pid, isHost: pid === hostId(), hostName: (P(hostId())||{}).name, chat:(G.chat||[]).slice(-40), code:CODE, settings:G.settings, log:G.log.slice(-80), banner:G.banner, reveal:G.reveal,
+  const v = { me:pid, offline:!!G.offline, isHost: pid === hostId(), hostName: (P(hostId())||{}).name, chat:(G.chat||[]).slice(-40), code:CODE, settings:G.settings, log:G.log.slice(-80), banner:G.banner, reveal:G.reveal,
               rigLog: G.reveal ? G.rigLog.concat((G.xrayHands||[]).length ? [P(hostId()).name + ' had X-ray on and could see your cards in ' + G.xrayHands.length + ' hand' + (G.xrayHands.length>1?'s':'')] : []) : null, hand:null, players:[] };
   G.players.forEach(p => {
     const s = H && H.st[p.id];
@@ -652,6 +652,14 @@ function sync(){
 }
 
 // ---------- networking ----------
+const PEER_OPTS = { debug:0, config:{ iceServers:[
+  { urls:'stun:stun.l.google.com:19302' },
+  { urls:'stun:stun1.l.google.com:19302' },
+  { urls:'stun:global.stun.twilio.com:3478' },
+  { urls:'turn:openrelay.metered.ca:80', username:'openrelayproject', credential:'openrelayproject' },
+  { urls:'turn:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject' },
+  { urls:'turn:openrelay.metered.ca:443?transport=tcp', username:'openrelayproject', credential:'openrelayproject' }
+] } };
 function hostNet(code){
   if (LOCAL){
     const bc = new BroadcastChannel('kuku-' + code);
@@ -660,15 +668,27 @@ function hostNet(code){
   }
   return new Promise((res, rej) => {
     if (typeof Peer === 'undefined') return rej(new Error('Could not load the connection library. Check your internet.'));
-    const peer = new Peer(PREFIX + code), conns = {};
-    peer.on('open', () => res({ send(cid, msg){ const c = conns[cid]; if (c && c.open) c.send(msg); } }));
-    peer.on('connection', conn => {
-      let cid = null;
-      conn.on('data', m => { if (m && m.t === 'join'){ cid = String(m.cid).slice(0,40); conns[cid] = conn; } if (cid) hostMsg(cid, m); });
-      conn.on('close', () => { if (cid && conns[cid] === conn){ delete conns[cid]; hostLeave(cid); } });
-    });
-    peer.on('error', e => rej(e));
-    peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+    const conns = {};
+    const api = { send(cid, msg){ const c = conns[cid]; if (c && c.open) try { c.send(msg); } catch(e){} } };
+    let tries = 0, opened = false, peer = null;
+    function start(){
+      peer = new Peer(PREFIX + code, PEER_OPTS);
+      peer.on('open', () => { opened = true; tries = 0; res(api); });
+      peer.on('connection', conn => {
+        let cid = null;
+        conn.on('data', m => { if (m && m.t === 'join'){ cid = String(m.cid).slice(0,40); const old = conns[cid]; conns[cid] = conn; if (old && old !== conn) try { old.close(); } catch(e){} } if (cid) hostMsg(cid, m); });
+        conn.on('close', () => { if (cid && conns[cid] === conn){ delete conns[cid]; hostLeave(cid); } });
+        conn.on('error', () => {});
+      });
+      peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch(e){} }, 1000); });
+      peer.on('error', e => {
+        // after a refresh the server can still hold our old id for a few seconds: keep trying
+        if (e.type === 'unavailable-id' && tries < 15){ tries++; try { peer.destroy(); } catch(_){} setTimeout(start, 2000); if (!opened) $('#lobbyMsg').textContent = 'Reopening table ' + code + '…'; return; }
+        if (!opened && (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') && tries < 5){ tries++; try { peer.destroy(); } catch(_){} setTimeout(start, 2000); return; }
+        if (!opened) rej(e);
+      });
+    }
+    start();
   });
 }
 function clientNet(code, onMsg, onStatus){
@@ -679,19 +699,34 @@ function clientNet(code, onMsg, onStatus){
     setTimeout(() => api.send({ t:'join', cid:CID, name:MYNAME }), 50);
     return api;
   }
-  let conn = null, peer = null;
-  const api = { send(msg){ if (conn && conn.open) conn.send(msg); } };
+  let conn = null, peer = null, retryT = null, openT = null, gen = 0, fails = 0;
+  const api = { send(msg){ if (conn && conn.open) try { conn.send(msg); } catch(e){} } };
+  function retry(msg, ms){
+    onStatus(msg);
+    if (retryT) return;
+    retryT = setTimeout(() => { retryT = null; connect(); }, ms);
+  }
   function connect(){
-    if (typeof Peer === 'undefined'){ onStatus('Could not load the connection library. Check your internet.'); return; }
+    const my = ++gen;
+    clearTimeout(openT);
+    if (typeof Peer === 'undefined'){ onStatus('Could not load the connection library. Check your internet and refresh.'); return; }
     if (peer) try { peer.destroy(); } catch(e){}
-    peer = new Peer();
+    peer = new Peer(PEER_OPTS);
     peer.on('open', () => {
+      if (my !== gen) return;
       conn = peer.connect(PREFIX + code, { reliable:true });
-      conn.on('open', () => { onStatus(''); conn.send({ t:'join', cid:CID, name:MYNAME }); });
-      conn.on('data', onMsg);
-      conn.on('close', () => { onStatus('Lost connection to the host. Reconnecting…'); setTimeout(connect, 2000); });
+      openT = setTimeout(() => { if (my === gen && !(conn && conn.open)){ fails++; retry('Still trying to reach the table… (attempt ' + (fails+1) + ')', 1500); } }, 12000);
+      conn.on('open', () => { if (my !== gen) return; clearTimeout(openT); fails = 0; onStatus(''); conn.send({ t:'join', cid:CID, name:MYNAME }); });
+      conn.on('data', m => { if (my === gen) onMsg(m); });
+      conn.on('close', () => { if (my === gen) retry('Lost connection to the host. Reconnecting…', 2000); });
+      conn.on('error', () => { if (my === gen) retry('Connection problem. Reconnecting…', 2500); });
     });
-    peer.on('error', e => { onStatus(e.type === 'peer-unavailable' ? 'Table not found. Check the code, or the host may have closed it. Retrying…' : 'Connection problem. Retrying…'); setTimeout(connect, 3000); });
+    peer.on('error', e => {
+      if (my !== gen) return;
+      fails++;
+      if (e.type === 'peer-unavailable') retry('Can\'t find table ' + code + '. Is the host\'s tab still open? Retrying…', 3000);
+      else retry('Connection problem (' + (e.type || 'unknown') + '). Retrying…', 3000);
+    });
   }
   connect();
   return api;
@@ -751,15 +786,20 @@ function render(v){
   $('#board').innerHTML = board;
   $('#potPill').innerHTML = fmtH(H ? H.pot : 0);
   $('#waitPill').classList.toggle('hidden', !!H);
-  if (!H) $('#waitPill .h').innerHTML = n < 2 ? '&#9719; Waiting for others' : (v.isHost ? 'Everyone in? Press Deal' : '&#9719; Waiting for the host to deal');
+  if (!H){
+    $('#waitPill .h').innerHTML = n < 2 ? '&#9719; Waiting for others' : (v.isHost ? 'Everyone in? Press Deal' : '&#9719; Waiting for the host to deal');
+    $('#waitPill .s').innerHTML = v.offline ? 'Practice table: invites are off here' : (v.isHost ? 'Share the invite link with <b>your friends</b>' : esc(n + ' players at the table'));
+    $('#copyBtn2').classList.toggle('hidden', !v.isHost || !!v.offline);
+  }
+  $('#copyBtn').classList.toggle('hidden', !!v.offline);
   let status = '';
   if (H && H.street === 'done') status = v.settings.auto ? 'Next hand starting…' : (v.isHost ? 'Press Deal for the next hand' : 'Waiting for the next hand…');
   else if (H && H.toAct){ const t = v.players.find(p=>p.id===H.toAct); status = t ? (t.id === v.me ? 'Your turn' : t.name + ' is thinking…') : ''; }
   $('#status').textContent = status;
   $('#ownerName').textContent = 'OWNER: ' + (v.hostName || '').toUpperCase();
   $('#gameType').textContent = 'NLH ~ ' + v.settings.sb + ' / ' + v.settings.bb;
-  $('#code').innerHTML = 'Table <b>' + esc(v.code) + '</b><br><a id="copyLink3">Copy invite link</a>';
-  $('#copyLink3').onclick = copyInvite;
+  $('#code').innerHTML = v.offline ? 'Practice table<br><span style="color:#999">vs bots</span>' : 'Table <b>' + esc(v.code) + '</b><br><a id="copyLink3">Copy invite link</a>';
+  if (!v.offline) $('#copyLink3').onclick = copyInvite;
   $('#unitBtn').textContent = UNIT === 'bb' ? 'BB' : '123';
   $('#log').innerHTML = v.log.map(l => '<div>' + esc(l) + '</div>').join('') + '<div style="margin-top:12px;color:#fff;font-weight:700">Ledger</div>' + v.players.map(p => '<div>' + esc(p.name) + ': ' + p.chips.toLocaleString() + ' chips</div>').join('');
   $('#log').scrollTop = 1e9;
@@ -950,7 +990,7 @@ $('#copyBtn').onclick = copyInvite; $('#copyBtn2').onclick = copyInvite;
 $('#nameIn').value = sget(localStorage, 'kuku-name') || '';
 if (PARAMS.get('t')) $('#codeIn').value = PARAMS.get('t').toUpperCase();
 function getName(){ const n = $('#nameIn').value.trim(); if (!n){ $('#lobbyMsg').textContent = 'Enter your name first.'; return null; } sset(localStorage, 'kuku-name', n); return n.slice(0,16); }
-function enterGame(){ hide('lobby'); show('game'); }
+function enterGame(){ hide('lobby'); show('game'); fitStage(); }
 async function becomeHost(code, restored, offline){
   ROLE = 'host'; CODE = code;
   $('#lobbyMsg').textContent = 'Opening table…';
@@ -982,11 +1022,13 @@ $('#joinBtn').onclick = () => {
   ROLE = 'client'; CODE = code;
   try { history.replaceState(null, '', '?t=' + code + (LOCAL ? '&local=1' : '')); } catch(e){}
   enterGame();
-  $('#status').textContent = 'Connecting…';
+  $('#waitPill .h').textContent = 'Joining table ' + code + '…';
+  $('#waitPill .s').textContent = 'Connecting to the host';
+  $('#copyBtn2').classList.add('hidden'); $('#settingsBtn').classList.add('hidden');
   NET = clientNet(code, m => {
     if (m.t === 'state') render(m.v);
     else if (m.t === 'full') $('#status').textContent = 'The table is full.';
-  }, s => { if (s) $('#status').textContent = s; });
+  }, s => { if (!V){ $('#waitPill .s').textContent = s || 'Connected. Waiting for the table…'; } else $('#status').textContent = s; });
 };
 $('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#joinBtn').click(); });
 // host coming back after a refresh
