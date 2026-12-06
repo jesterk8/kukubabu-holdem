@@ -44,9 +44,14 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 #owner{position:absolute;right:64px;top:16px;text-align:right}
 #owner .o{font-size:13px;color:#bbb;letter-spacing:.3px}
 #owner .g{font-size:24px;font-weight:800;color:#ddd}
-#soundBtn{position:absolute;right:64px;top:72px;width:55px;height:52px;border:1px solid #555;background:none;padding:0}
+#sbBtn{position:absolute;z-index:5;right:64px;top:188px;width:55px;height:52px;border:1px solid #555;background:none;padding:0;font-size:24px}
+#sbPop{position:absolute;right:126px;top:130px;z-index:40;background:#1b1b1b;border:1px solid #444;border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:260px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#sbPop .t{grid-column:span 2;font-size:11px;color:#999;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+#sbPop button{padding:10px 6px;font-size:14px;background:#2c2c2c;border-radius:8px}
+#sbPop button:hover{background:#3a3a3a}
+#soundBtn{position:absolute;z-index:5;right:64px;top:72px;width:55px;height:52px;border:1px solid #555;background:none;padding:0}
 #soundBtn svg{width:28px;height:28px;fill:#ccc}
-#unitBtn{position:absolute;right:129px;top:72px;width:55px;height:52px;border:1px solid #555;background:none;font-size:15px;color:#ccc;padding:0}
+#unitBtn{position:absolute;z-index:5;right:64px;top:130px;width:55px;height:52px;border:1px solid #555;background:none;font-size:15px;color:#ccc;padding:0}
 /* table */
 #rim{position:absolute;left:292px;top:92px;width:934px;height:503px;border-radius:50%;background:#1c1c1c;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 #felt{position:absolute;left:310px;top:104px;width:898px;height:446px;border-radius:50%;background:radial-gradient(ellipse at 50% 45%,#36ad63 0%,#2b9454 55%,#227a44 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
@@ -299,6 +304,8 @@ body{background:radial-gradient(ellipse at 50% 30%,#1f3a2a 0%,#141414 60%)}
   <div id="owner"><div class="o" id="ownerName"></div><div class="g" id="gameType"></div><div class="bl" id="blindInfo"></div></div>
   <button id="unitBtn" title="Show stacks in big blinds or chips">BB</button>
   <button id="soundBtn" title="Sound on/off"></button>
+  <button id="sbBtn" title="Soundboard: plays for everyone">&#128239;</button>
+  <div id="sbPop" class="hidden"></div>
   <div id="rim"></div><div id="felt"></div>
   <div id="potPill"></div>
   <div id="board"></div>
@@ -467,6 +474,7 @@ let actKey = '';
 let G = null;
 let nextTimer = null;
 const DEFAULTS = { sb:5, bb:10, stack:1000, b72On:true, b72:50, kuku:true, bKukuOn:true, bKuku:100, streakOn:true, streakN:3, streakAmt:30, showOn:true, showAmt:40, bombEvery:0, bombAnte:20, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
+const SOUNDBOARD = { airhorn:'Airhorn', bruh:'Bruh', drumroll:'Drumroll', ooh:'Oooh', trombone:'Sad trombone' };
 const EMOJIS = ['😂','😡','🐟','🔥','💀','🤡','😭','👏'];
 function newStats(){ return { dealt:0, vpip:0, won:0, bigPot:0, shows:0, showsWon:0, p72:0, bounty:0, bestStreak:0 }; }
 function newPlayer(id, name, chips, extra){ return { id, name, chips, buyIn:chips, rebuys:0, wins:0, stats:newStats(), connected:true, ...(extra||{}) }; }
@@ -509,6 +517,16 @@ function hostMsg(cid, m){
     const H = G.hand, st = H && H.st[cid], i = Number(m.i);
     if (!G.settings.showOn || !st || st.folded || H.street !== 'preflop' || H.shown[cid] != null || !(i === 0 || i === 1)) return;
     H.shown[cid] = i; glog((P(cid)||{}).name + ' plays with a card face up: ' + cardTxt(H.holes[cid][i])); sync();
+  } else if (m.t === 'slowroll'){
+    const H = G.hand, st = H && H.st[cid];
+    if (!st || st.folded || H.street === 'done' || H.street === 'showdown') return;
+    H.slowWant = H.slowWant || {}; H.slowWant[cid] = !H.slowWant[cid]; sync();
+  } else if (m.t === 'sfx'){
+    const p = P(cid); if (!p || !SOUNDBOARD[m.k]) return;
+    const now = Date.now(); if (p.sfxAt && now - p.sfxAt < 1500) return; p.sfxAt = now;
+    G.sfx = { k:m.k, id:(G.sfx ? G.sfx.id : 0) + 1 };
+    G.chat = G.chat || []; G.chat.push({ sys:true, t:'🔊 ' + p.name + ': ' + SOUNDBOARD[m.k] }); if (G.chat.length > 60) G.chat.shift();
+    sync();
   } else if (m.t === 'rabbit'){
     const H = G.hand; if (!H || H.street !== 'done' || H.board.length >= 5 || H.rabbit) return;
     H.rabbit = true; glog((P(cid)||{}).name + ' went rabbit hunting: ' + H.full.slice(H.board.length).map(cardTxt).join(' ')); sync();
@@ -759,6 +777,8 @@ function showdown(){
   if (H.board.length < 5) H.board = H.full.slice(0,5);
   const boards = (H.rit && H.board2 && H.board2.length === 5) ? [H.board, H.board2] : [H.board];
   const L = live(), kk = G.settings.kuku;
+  H.preChips = Object.fromEntries(G.players.map(p => [p.id, p.chips])); H.preWins = Object.fromEntries(G.players.map(p => [p.id, p.wins||0]));
+  H.preBanner = G.banner ? G.banner.id : 0; H.preChat = (G.chat||[]).length; H.preLog = G.log.length;
   const evs = boards.map(b => { const e = {}; L.forEach(id => e[id] = eval7(H.holes[id].concat(b), kk)); return e; });
   L.forEach(id => { H.names[id] = evs.map(e => e[id].name).join(' / '); });
   const levels = [...new Set(L.map(id=>H.st[id].total))].sort((a,b)=>a-b);
@@ -783,6 +803,18 @@ function showdown(){
   const wc = new Set(); contested.forEach(id => winEv[id].best.forEach(c => wc.add(c))); H.winCards = [...wc];
   L.forEach(id => { const st = P(id).stats; st.shows++; if (contested.has(id)) st.showsWon++; });
   settleHand([...contested], winEv);
+  const sr = [...contested].find(id => H.slowWant && H.slowWant[id]);
+  if (sr){
+    H.slow = { id:sr, until: Date.now() + 3600 };
+    H.pendingBanner = G.banner && G.banner.id > H.preBanner ? G.banner : null;
+    setTimeout(() => {
+      if (G.hand !== H) return;
+      H.slow = null; H.slowDone = sr;
+      banner('SLOW ROLL', P(sr).name + ' had it all along');
+      sync();
+      if (H.pendingBanner) setTimeout(() => { if (G.hand !== H) return; G.banner = { ...H.pendingBanner, id: ++G.bannerSeq }; sync(); }, 2800);
+    }, 3600);
+  }
   finishHand();
 }
 function settleHand(winners, winEv){
@@ -844,7 +876,7 @@ function finishHand(){
   const H = G.hand; H.street = 'done'; H.toAct = null;
   H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? '. Rebuy?' : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
   sync();
-  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>p.chips>0).length >= 2) startHand(); }, 6500); }
+  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>p.chips>0).length >= 2) startHand(); }, 6500 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
 }
 
 // ---- views ----
@@ -859,7 +891,8 @@ function viewFor(pid, xray){
                 won: H && H.won[p.id] || 0, handName: H && H.names[p.id] || '', cards:null, xray:false };
     if (s){
       const h = H.holes[p.id];
-      if (p.id === pid || G.reveal || (H.showCards && !s.folded) || H.revealIds.includes(p.id)) o.cards = h;
+      if (H.slow && H.slow.id === p.id && p.id !== pid && !G.reveal) o.cards = null;
+      else if (p.id === pid || G.reveal || (H.showCards && !s.folded) || H.revealIds.includes(p.id)) o.cards = h;
       else if (xray && h) { o.cards = h; o.xray = true; }
       else if (H.shown && H.shown[p.id] != null && !s.folded) o.cards = h.map((c, i) => i === H.shown[p.id] ? c : null);
       o.faceUp = H.shown && H.shown[p.id] != null ? H.shown[p.id] : null;
@@ -876,6 +909,15 @@ function viewFor(pid, xray){
     }
   }
   const me = P(pid);
+  if (H && H.slow){
+    v.players.forEach(o => { o.chips = H.preChips[o.id] != null ? H.preChips[o.id] : o.chips; o.won = 0; o.wins = H.preWins[o.id] != null ? H.preWins[o.id] : o.wins; o.streak = 0; o.emote = null; if (o.id === H.slow.id) o.handName = ''; });
+    v.hand.winCards = []; v.hand.slow = (P(H.slow.id)||{}).name || '?';
+    v.banner = G.banner && G.banner.id > H.preBanner ? null : G.banner;
+    v.chat = (G.chat||[]).slice(0, H.preChat).slice(-40); v.log = G.log.slice(0, H.preLog).slice(-80);
+  }
+  v.canSlow = !!(H && H.st[pid] && !H.st[pid].folded && H.street !== 'done' && H.street !== 'showdown');
+  v.slowOn = !!(H && H.slowWant && H.slowWant[pid]);
+  v.sfx = G.sfx || null;
   v.canShow = !!(G.settings.showOn && H && H.street === 'preflop' && H.st[pid] && !H.st[pid].folded && H.shown[pid] == null);
   v.canRebuy = !!(G.settings.rebuy && me && me.chips === 0 && !(H && H.street !== 'done' && H.st[pid] && !H.st[pid].folded));
   if (G.settings.blindsEvery > 0 && G.blindClock){ v.blinds = { level:(G.blindLevel||0) + 1, nextIn: Math.max(0, G.blindClock + ((G.blindLevel||0) + 1) * G.settings.blindsEvery * 60000 - Date.now()) }; }
@@ -1126,7 +1168,7 @@ function render(v){
   $('#board').innerHTML = board;
   $('#board2').innerHTML = H && H.board2 ? H.board2.map((c, i) => flipFx(cardHTML(c, { big:true, win:win.has(c) }), 'b2:' + i, 0)).join('') : '';
   // chips fly to the winner when a hand ends
-  if (H && H.street === 'done' && ANIM.doneFor !== H.num){
+  if (H && H.street === 'done' && !H.slow && ANIM.doneFor !== H.num){
     ANIM.doneFor = H.num;
     v.players.forEach((p, i) => {
       if (!(p.won > 0)) return;
@@ -1152,6 +1194,7 @@ function render(v){
   // extra buttons: face-up card, rebuy, rabbit hunt
   let ex = '';
   if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += me.cards.map((c, ci) => '<button data-show="' + ci + '">Show ' + esc(cardTxt(c)) + ' face up</button>').join(''); }
+  if (v.canSlow) ex += '<button data-x="slowroll" class="' + (v.slowOn ? 'hot' : '') + '">Slow-roll if I win: ' + (v.slowOn ? 'ON' : 'off') + '</button>';
   if (v.canRebuy) ex += '<button class="hot" data-x="rebuy">Rebuy ' + esc(fmtT(v.settings.stack)) + '</button>';
   if (H && H.canRabbit) ex += '<button data-x="rabbit">Rabbit hunt</button>';
   if ($('#extra').dataset.h !== ex){
@@ -1175,7 +1218,8 @@ function render(v){
   }
   $('#copyBtn').classList.toggle('hidden', !!v.offline);
   let status = '';
-  if (H && H.street === 'done') status = v.settings.auto ? 'Next hand starting…' : (v.isHost ? 'Press Deal for the next hand' : 'Waiting for the next hand…');
+  if (H && H.slow) status = H.slow + ' is slow-rolling…';
+  else if (H && H.street === 'done') status = v.settings.auto ? 'Next hand starting…' : (v.isHost ? 'Press Deal for the next hand' : 'Waiting for the next hand…');
   else if (H && H.toAct){ const t = v.players.find(p=>p.id===H.toAct); status = t ? (t.id === v.me ? 'Your turn' : t.name + ' is thinking…') : ''; }
   $('#status').textContent = status;
   $('#ownerName').textContent = 'OWNER: ' + (v.hostName || '').toUpperCase();
@@ -1270,6 +1314,10 @@ function showPrank(v){
 }
 $('#unitBtn').onclick = () => { UNIT = UNIT === 'bb' ? 'chips' : 'bb'; sset(localStorage, 'kuku-unit', UNIT); actKey = ''; if (V) render(V); };
 $('#logBtn').onclick = () => $('#side').classList.toggle('hidden');
+$('#sbPop').innerHTML = '<div class="t">Soundboard: everyone hears it</div>' + Object.entries(SOUNDBOARD).map(([k, l]) => '<button data-k="' + k + '">' + ({ airhorn:'📯', bruh:'😐', drumroll:'🥁', ooh:'😮', trombone:'🎺' })[k] + ' ' + l + '</button>').join('');
+$('#sbBtn').onclick = e => { e.stopPropagation(); $('#sbPop').classList.toggle('hidden'); };
+$('#sbPop').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; e.stopPropagation(); send({ t:'sfx', k:b.dataset.k }); });
+document.addEventListener('click', e => { if (!e.target.closest('#sbPop') && !e.target.closest('#sbBtn')) hide('sbPop'); });
 $('#emoBar').innerHTML = EMOJIS.map(e => '<button data-e="' + e + '">' + e + '</button>').join('');
 $('#emoBar').querySelectorAll('button').forEach(b => b.onclick = () => send({ t:'emote', e:b.dataset.e }));
 $('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ const t = e.target.value.trim(); if (t){ send({ t:'chat', text:t.slice(0,200) }); e.target.value = ''; } } });
@@ -1302,14 +1350,26 @@ const SFX = {
   fold(){ noise(0.28, { g:0.22, f:1800, to:400, q:0.7 }); },
   turn(){ tone(880, 0.18, { g:0.16 }); tone(1320, 0.3, { g:0.14, at:0.12 }); },
   trombone(){ const c = ac(); if (!c) return; [[392,0],[370,0.42],[349,0.84],[330,1.26]].forEach(([f, at], i) => { const last = i === 3; const t = c.currentTime + at; const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); if (last){ const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + 1.3); o.frequency.linearRampToValueAtTime(f - 25, t + 1.2); } lp.type = 'lowpass'; lp.frequency.value = 1200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + (last ? 1.3 : 0.4)); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + (last ? 1.35 : 0.45)); }); },
+  airhorn(){ [[0,0.2],[0.27,0.2],[0.54,0.75]].forEach(([at, d]) => { [466, 471, 934].forEach((f, i) => tone(f, d, { type:'sawtooth', g: i === 2 ? 0.05 : 0.09, at })); }); },
+  bruh(){ const c = ac(); if (!c) return; const t = c.currentTime;
+    noise(0.07, { g:0.25, f:500, q:0.8 });
+    const o = c.createOscillator(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), mix = c.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t + 0.05); o.frequency.exponentialRampToValueAtTime(92, t + 0.6);
+    f1.type = 'bandpass'; f1.frequency.value = 650; f1.Q.value = 6; f2.type = 'bandpass'; f2.frequency.value = 1150; f2.Q.value = 8;
+    g.gain.setValueAtTime(0.0001, t + 0.04); g.gain.exponentialRampToValueAtTime(0.9, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+    o.connect(f1).connect(mix); o.connect(f2).connect(mix); mix.connect(g).connect(c.destination); o.start(t + 0.04); o.stop(t + 0.7); },
+  drumroll(d = 2.6){ const n = Math.floor(d / 0.04); for (let i = 0; i < n; i++) noise(0.05, { at: i * 0.04, g: 0.05 + 0.3 * (i / n), f: 260 + Math.random() * 120, q: 1.2 }); noise(1.4, { at: d, g: 0.4, f: 7000, q: 0.4 }); tone(70, 0.3, { g:0.4, at:d, to:45 }); },
+  ooh(){ for (let i = 0; i < 7; i++){ const f = 290 + Math.random() * 70; tone(f, 1.5, { type:'sine', g:0.035, at:Math.random() * 0.08, to: f * 1.18 }); tone(f * 2, 1.4, { type:'sine', g:0.012, at:0.05 }); } },
   fanfare(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.14, { type:'triangle', g:0.14, at:i * 0.11 })); tone(1047, 0.6, { type:'sine', g:0.08, at:0.33 }); },
   win(){ for (let i=0;i<14;i++) SFX.chip(0.05*i + Math.random()*0.02); tone(660, 0.15, { g:0.08, at:0.05 }); tone(990, 0.25, { g:0.08, at:0.18 }); },
 };
 let sndPrev = null;
 function playSounds(v){
   const H = v.hand, prev = sndPrev;
-  sndPrev = { banner: v.banner ? v.banner.id : null, num: H ? H.num : 0, board: H ? H.board.length : 0, street: H ? H.street : '', toAct: H ? H.toAct : null, last: Object.fromEntries(v.players.map(p => [p.id, p.last || ''])), won: v.players.reduce((a,p)=>a+(p.won||0),0) };
-  if (SOUND && prev && v.banner && v.banner.id !== prev.banner){ if (/BUSTED/.test(v.banner.title)) setTimeout(() => SFX.trombone(), 400); else if (/BOUNTY|BONUS|KUKUBABU/.test(v.banner.title)) setTimeout(() => SFX.fanfare(), 200); }
+  sndPrev = { sfx: v.sfx ? v.sfx.id : (prev ? prev.sfx : null), slow: !!(H && H.slow), banner: v.banner ? v.banner.id : (prev ? prev.banner : null), num: H ? H.num : 0, board: H ? H.board.length : 0, street: H ? H.street : '', toAct: H ? H.toAct : null, last: Object.fromEntries(v.players.map(p => [p.id, p.last || ''])), won: v.players.reduce((a,p)=>a+(p.won||0),0) };
+  if (SOUND && prev && v.banner && v.banner.id !== prev.banner){ if (/BUSTED/.test(v.banner.title)) setTimeout(() => SFX.trombone(), 400); else if (/BOUNTY|BONUS|KUKUBABU|SLOW ROLL/.test(v.banner.title)) setTimeout(() => SFX.fanfare(), 200); }
+  if (SOUND && prev && v.sfx && v.sfx.id !== prev.sfx && SFX[v.sfx.k]) SFX[v.sfx.k]();
+  if (SOUND && prev && H && H.slow && !prev.slow) SFX.drumroll(3.3);
   if (!SOUND || !prev || !H) return;
   if (H.num !== prev.num){ SFX.deal(Math.min(6, v.players.filter(p=>p.inHand).length * 2)); return; }
   if (H.board.length > prev.board) for (let i=0;i<H.board.length-prev.board;i++) SFX.card(i*0.12);
