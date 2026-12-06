@@ -88,7 +88,6 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 .wins{position:absolute;right:-8px;top:-14px;z-index:3;background:#3a9a5c;color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:2px 8px 2px 5px;display:flex;align-items:center;gap:3px}
 .wins svg{width:15px;height:15px;fill:#bfe8cc}
 .sico{width:44px;height:44px;fill:#9a9a9a;margin-bottom:4px}
-#potPill{position:relative}
 #potPill .tot{position:absolute;right:16px;top:-9px;font-size:11px;font-weight:700;background:#2a7d4a;border-radius:10px;padding:1px 7px;color:#e6f3ea}
 #potPill .tot small{font-size:9px}
 #chatList .cm{display:flex;gap:10px;padding:2px 0;border-bottom:1px solid #444}
@@ -200,6 +199,7 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 /* banner */
 #banner{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:40;text-align:center;transition:all .35s cubic-bezier(.2,1.6,.4,1)}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner{background:radial-gradient(ellipse at center,rgba(0,0,0,.72) 0%,rgba(0,0,0,.55) 60%,rgba(0,0,0,0) 100%);padding:22px 60px 26px;border-radius:40px}
 #banner .t{font-size:54px;font-weight:900;color:var(--gold);text-shadow:0 4px 0 #6b4a00,0 0 30px rgba(0,0,0,.8);letter-spacing:1px;white-space:nowrap}
 #banner .u{font-size:20px;font-weight:700;margin-top:6px;text-shadow:0 2px 6px #000}
 /* cheat panel */
@@ -219,6 +219,52 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 #prank .box{max-width:620px;width:92%;text-align:center}
 #prank h1{font-size:56px;margin:0;color:var(--gold)}
 #prank ul{text-align:left;max-height:40vh;overflow:auto;background:#12171c;border-radius:10px;padding:12px 16px 12px 30px;line-height:1.55}
+
+/* ===== visual polish ===== */
+#game{background:radial-gradient(ellipse 70% 60% at 50% 42%,#33302b 0%,#24221f 55%,#191816 100%)}
+#rim{background:linear-gradient(180deg,#3a2a1f 0%,#24190f 55%,#1a120b 100%);box-shadow:0 26px 60px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.12),inset 0 -6px 14px rgba(0,0,0,.6)}
+#felt{background:
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+  radial-gradient(ellipse at 50% 40%,#3bb56a 0%,#2a9654 45%,#1f7a43 78%,#175f34 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.06),inset 0 0 50px rgba(0,0,0,.45),inset 0 10px 30px rgba(255,255,255,.05)}
+#felt::after{content:"";position:absolute;inset:22px;border-radius:50%;border:2px solid rgba(255,255,255,.07)}
+#felt::before{content:"KUKUBABU";position:absolute;left:0;right:0;top:66%;text-align:center;font-weight:900;font-size:34px;letter-spacing:10px;color:rgba(0,0,0,.13)}
+#potPill{background:rgba(0,0,0,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#potPill::before{content:"";width:22px;height:22px;border-radius:50%;margin-right:8px;align-self:center;background:radial-gradient(circle,#f5d76e 0 38%,#c79a1e 40% 100%);border:3px dashed #fff3c4;box-sizing:border-box}
+.card{border-radius:7px;background:linear-gradient(160deg,#ffffff 0%,#f3f3f0 100%);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.08)}
+.card .r{font-family:'Nunito Sans',system-ui,sans-serif;font-weight:900;letter-spacing:-1px}
+.card .r i{display:block;font-style:normal;font-size:.55em;line-height:1;margin-top:1px;letter-spacing:0}
+.card .s{opacity:.92}
+.card.back{background:
+  radial-gradient(circle at 50% 50%,rgba(255,255,255,.95) 0 9px,transparent 10px),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 9px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 9px),
+  linear-gradient(160deg,#c8383f,#8f1d27);border:4px solid #fff}
+.card.back::after{content:"K";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:12px;color:#a3242d}
+.card.dealt{animation:dealIn .45s cubic-bezier(.2,.8,.3,1) both}
+.card.flip{animation:flipIn .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes dealIn{from{transform:translate(var(--dx,0),var(--dy,-120px)) rotate(-25deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes flipIn{0%{transform:rotateY(90deg) scale(.9);opacity:.2}60%{transform:rotateY(-8deg) scale(1.03);opacity:1}100%{transform:none}}
+.pod{border-radius:10px;background:linear-gradient(180deg,#444 0%,#363636 100%);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+.pod .av .ini{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.3);font-weight:900}
+.slot.toact .pod{background:linear-gradient(180deg,#ffffff,#ececec)}
+.slot.winner .pod{animation:winGlow 1.6s ease-in-out 2;box-shadow:0 0 0 3px #5fd38a,0 0 30px rgba(95,211,138,.6)}
+@keyframes winGlow{50%{box-shadow:0 0 0 3px #5fd38a,0 0 50px rgba(95,211,138,.9)}}
+.won{border-radius:12px;padding:3px 10px;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.slot.empty{border:1px dashed rgba(255,255,255,.12);border-radius:10px}
+.slot.empty .num{color:rgba(255,255,255,.16)}
+.bet{animation:pop .3s cubic-bezier(.2,1.6,.4,1) both}
+.bubble{animation:pop .3s cubic-bezier(.2,1.6,.4,1) both}
+.dealer{background:radial-gradient(circle at 35% 30%,#fff,#d9e8f2);color:#2f6e93;border:2px solid #9cc3da}
+.act{border-radius:10px;transition:background .12s,transform .08s}
+.act:hover{background:rgba(65,166,106,.18)}
+.act.fold:hover{background:rgba(217,83,79,.18)}
+.act:active{transform:translateY(2px)}
+#raisePanel{border-radius:12px}
+.chipfly{position:absolute;z-index:30;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#f5d76e 0 38%,#c79a1e 40% 100%);border:3px dashed #fff3c4;box-sizing:border-box;transition:transform .75s cubic-bezier(.3,.7,.2,1),opacity .2s .65s;pointer-events:none}
+#lobby,#setup{background:linear-gradient(180deg,#1a1a1a,#111);border:1px solid #2c2c2c}
+body{background:radial-gradient(ellipse at 50% 30%,#1f3a2a 0%,#141414 60%)}
 </style>
 </head>
 <body>
@@ -796,6 +842,7 @@ function collect(w, amt){
 }
 function finishHand(){
   const H = G.hand; H.street = 'done'; H.toAct = null;
+  H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? '. Rebuy?' : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
   sync();
   if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>p.chips>0).length >= 2) startHand(); }, 6500); }
 }
@@ -1016,8 +1063,9 @@ function fmtT(n){ return fmtN(n) + (UNIT === 'bb' ? ' BB' : ''); }
 function cardHTML(c, opts={}){
   if (c == null) return '<div class="card back' + (opts.big?' big':'') + '"></div>';
   const red = su(c) === 1 || su(c) === 2;
-  return '<div class="card' + (red?' red':'') + (opts.big?' big':'') + (opts.xray?' xray':'') + (opts.win?' win':'') + '"><span class="r">' + RNAME[rk(c)] + '</span><span class="s">' + SUITS[su(c)] + '</span></div>';
+  return '<div class="card' + (red?' red':'') + (opts.big?' big':'') + (opts.xray?' xray':'') + (opts.win?' win':'') + '"><span class="r">' + RNAME[rk(c)] + '<i>' + SUITS[su(c)] + '</i></span><span class="s">' + SUITS[su(c)] + '</span></div>';
 }
+function avColor(name){ let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return 'hsl(' + h + ',42%,46%)'; }
 function fitStage(){ const k = Math.min(innerWidth/1512, innerHeight/801); $('#stage').style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }
 addEventListener('resize', fitStage);
 function render(v){
@@ -1026,6 +1074,8 @@ function render(v){
   const meIdx = Math.max(0, v.players.findIndex(p => p.id === v.me));
   const win = new Set(H ? H.winCards : []);
   const used = {};
+  if (!H || ANIM.hand !== H.num){ ANIM.hand = H ? H.num : null; ANIM.seen = new Set(); ANIM.boardCount = 0; if (ANIM.first){ /* nothing */ } }
+  if (ANIM.first){ ANIM.first = false; if (H){ v.players.forEach(p => { ANIM.seen.add('h:' + p.id + ':0'); ANIM.seen.add('h:' + p.id + ':1'); }); H.board.forEach((c, i) => ANIM.seen.add('b:' + i)); (H.board2||[]).forEach((c, i) => ANIM.seen.add('b2:' + i)); ANIM.boardCount = H.board.length; if (H.street === 'done') ANIM.doneFor = H.num; } }
   let html = '';
   v.players.forEach((p, i) => {
     const rel = (i - meIdx + n) % n;
@@ -1034,7 +1084,8 @@ function render(v){
     const [x, y] = SLOTS[si];
     const top = y < 120;
     let cards = '';
-    if (p.inHand && !p.folded) cards = p.cards ? p.cards.map((c, ci) => { const hx = cardHTML(c, { xray:p.xray && c != null, win:win.has(c) }); return p.faceUp === ci ? hx.replace('class="card', 'class="card faceup') : hx; }).join('') : cardHTML(null) + cardHTML(null);
+    const dealFx = (hx, ci) => { const k = 'h:' + p.id + ':' + ci; if (ANIM.seen.has(k)) return hx; ANIM.seen.add(k); return hx.replace('class="card', 'style="--dx:' + Math.round(CX - x - 150) + 'px;--dy:' + Math.round(CY - y) + 'px;animation-delay:' + (ci * 0.12 + (rel * 0.05)) + 's" class="card dealt'); };
+    if (p.inHand && !p.folded) cards = (p.cards || [null, null]).map((c, ci) => { let hx = cardHTML(c, { xray:p.xray && c != null, win:win.has(c) }); if (p.faceUp === ci && c != null) hx = hx.replace('class="card', 'class="card faceup'); return dealFx(hx, ci); }).join('');
     else if (p.inHand && p.folded && p.id === v.me && p.cards) cards = p.cards.map(c => cardHTML(c)).join('');
     const out = !p.inHand && H && H.street !== 'done';
     const ICO_X = '<svg viewBox="0 0 24 24" class="sico"><path d="M5 3l7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/></svg>';
@@ -1042,11 +1093,11 @@ function render(v){
     let av;
     if (p.folded) av = ICO_X + '<span class="lab">Fold</span>';
     else if (out || (p.chips === 0 && !p.inHand)) av = ICO_IN + '<span class="lab">' + (p.chips === 0 ? 'Busted' : 'In next hand') + '</span>';
-    else if (!p.connected) av = '<div class="ini">' + esc(p.name.slice(0,1)) + '</div><span class="lab">Away</span>';
-    else if (p.allIn) av = '<div class="ini">' + esc(p.name.slice(0,1)) + '</div><span class="lab">All in</span>';
-    else av = '<div class="ini">' + esc(p.name.slice(0,1)) + '</div>';
+    else if (!p.connected) av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div><span class="lab">Away</span>';
+    else if (p.allIn) av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div><span class="lab">All in</span>';
+    else av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div>';
     const TROPHY = '<svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V17h3v3H8v-3h3v-2.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zm0 4H6v1a2 2 0 001 1.7zm10 0v2.7A2 2 0 0018 8V7z"/></svg>';
-    html += '<div class="slot' + (p.toAct?' toact':'') + (p.folded||out?' folded':'') + '" style="left:' + x + 'px;top:' + y + 'px">'
+    html += '<div class="slot' + (p.toAct?' toact':'') + (H && H.street === 'done' && p.won > 0 ? ' winner' : '') + (p.folded||out?' folded':'') + '" style="left:' + x + 'px;top:' + y + 'px">'
       + (cards ? '<div class="cards" style="' + (top ? 'bottom:auto;top:80px' : '') + '">' + cards + '</div>' : '')
       + ((p.wins || p.rebuys || p.streak >= 2) ? '<div class="badges">' + (p.streak >= 2 ? '<div class="badge st" title="Win streak">&#128293;' + p.streak + '</div>' : '') + (p.rebuys ? '<div class="badge rb" title="Rebuys">&#8635;' + p.rebuys + '</div>' : '') + (p.wins ? '<div class="wins" title="Hands won">' + TROPHY + p.wins + '</div>' : '') + '</div>' : '')
       + '<div class="pod"><div class="av">' + av + '</div>'
@@ -1068,10 +1119,26 @@ function render(v){
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span></div>'; });
   $('#seats').innerHTML = html;
   let board = '';
-  if (H) for (let i=0;i<H.board.length;i++) board += cardHTML(H.board[i], { big:true, win:win.has(H.board[i]) });
+  const flipFx = (hx, k, i) => { if (ANIM.seen.has(k)) return hx; ANIM.seen.add(k); return hx.replace('class="card', 'style="animation-delay:' + (i * 0.08) + 's" class="card flip'); };
+  if (H) for (let i=0;i<H.board.length;i++) board += flipFx(cardHTML(H.board[i], { big:true, win:win.has(H.board[i]) }), 'b:' + i, i - (ANIM.boardCount || 0));
+  if (H) ANIM.boardCount = H.board.length;
   if (H && H.rabbit) board += H.rabbit.map(c => cardHTML(c, { big:true }).replace('class="card', 'class="card ghost')).join('');
   $('#board').innerHTML = board;
-  $('#board2').innerHTML = H && H.board2 ? H.board2.map(c => cardHTML(c, { big:true, win:win.has(c) })).join('') : '';
+  $('#board2').innerHTML = H && H.board2 ? H.board2.map((c, i) => flipFx(cardHTML(c, { big:true, win:win.has(c) }), 'b2:' + i, 0)).join('') : '';
+  // chips fly to the winner when a hand ends
+  if (H && H.street === 'done' && ANIM.doneFor !== H.num){
+    ANIM.doneFor = H.num;
+    v.players.forEach((p, i) => {
+      if (!(p.won > 0)) return;
+      const rel = (i - meIdx + n) % n, [x, y] = SLOTS[Math.round(rel * 10 / Math.max(n,1)) % 10];
+      for (let k = 0; k < 4; k++) setTimeout(() => {
+        const d = document.createElement('div'); d.className = 'chipfly'; d.style.left = (744 + k*4) + 'px'; d.style.top = '172px';
+        $('#emotes').appendChild(d);
+        requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (x + 129 - 755) + 'px,' + (y + 46 - 186) + 'px)'; d.style.opacity = '0'; }));
+        setTimeout(() => d.remove(), 1000);
+      }, 250 + k * 90);
+    });
+  }
   $('#stage').classList.toggle('two', !!(H && H.board2));
   // emoji reactions
   v.players.forEach((p, i) => {
@@ -1173,6 +1240,7 @@ function renderActions(v){
   });
 }
 let bannerTimer = null;
+const ANIM = { hand:null, seen:new Set(), boardCount:0, doneFor:null, first:true };
 const shownEmotes = {}; let renderEmotesSkip = true;
 let BLIND = null, statsKey = '';
 function tickBlinds(){
@@ -1233,12 +1301,15 @@ const SFX = {
   check(){ tone(170, 0.09, { g:0.45, to:90 }); noise(0.03, { g:0.2, f:700 }); tone(170, 0.09, { g:0.45, to:90, at:0.13 }); noise(0.03, { g:0.2, f:700, at:0.13 }); },
   fold(){ noise(0.28, { g:0.22, f:1800, to:400, q:0.7 }); },
   turn(){ tone(880, 0.18, { g:0.16 }); tone(1320, 0.3, { g:0.14, at:0.12 }); },
+  trombone(){ const c = ac(); if (!c) return; [[392,0],[370,0.42],[349,0.84],[330,1.26]].forEach(([f, at], i) => { const last = i === 3; const t = c.currentTime + at; const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); if (last){ const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + 1.3); o.frequency.linearRampToValueAtTime(f - 25, t + 1.2); } lp.type = 'lowpass'; lp.frequency.value = 1200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + (last ? 1.3 : 0.4)); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + (last ? 1.35 : 0.45)); }); },
+  fanfare(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.14, { type:'triangle', g:0.14, at:i * 0.11 })); tone(1047, 0.6, { type:'sine', g:0.08, at:0.33 }); },
   win(){ for (let i=0;i<14;i++) SFX.chip(0.05*i + Math.random()*0.02); tone(660, 0.15, { g:0.08, at:0.05 }); tone(990, 0.25, { g:0.08, at:0.18 }); },
 };
 let sndPrev = null;
 function playSounds(v){
   const H = v.hand, prev = sndPrev;
-  sndPrev = { num: H ? H.num : 0, board: H ? H.board.length : 0, street: H ? H.street : '', toAct: H ? H.toAct : null, last: Object.fromEntries(v.players.map(p => [p.id, p.last || ''])), won: v.players.reduce((a,p)=>a+(p.won||0),0) };
+  sndPrev = { banner: v.banner ? v.banner.id : null, num: H ? H.num : 0, board: H ? H.board.length : 0, street: H ? H.street : '', toAct: H ? H.toAct : null, last: Object.fromEntries(v.players.map(p => [p.id, p.last || ''])), won: v.players.reduce((a,p)=>a+(p.won||0),0) };
+  if (SOUND && prev && v.banner && v.banner.id !== prev.banner){ if (/BUSTED/.test(v.banner.title)) setTimeout(() => SFX.trombone(), 400); else if (/BOUNTY|BONUS|KUKUBABU/.test(v.banner.title)) setTimeout(() => SFX.fanfare(), 200); }
   if (!SOUND || !prev || !H) return;
   if (H.num !== prev.num){ SFX.deal(Math.min(6, v.players.filter(p=>p.inHand).length * 2)); return; }
   if (H.board.length > prev.board) for (let i=0;i<H.board.length-prev.board;i++) SFX.card(i*0.12);
