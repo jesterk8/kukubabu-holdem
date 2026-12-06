@@ -27,6 +27,11 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 .row{display:flex;gap:10px;align-items:center}
 .row button{width:auto!important}
 .or{text-align:center;color:var(--muted);margin:18px 0 4px;font-size:13px}
+#setup{max-width:460px;margin:6vh auto;padding:24px 28px;background:#111;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:88vh;overflow:auto}
+#setup h1{margin:0 0 6px;font-size:15px;letter-spacing:8px;text-align:center;font-weight:400;padding-bottom:14px;border-bottom:1px solid #333}
+#setup p{color:var(--muted);font-size:14px;text-align:center;margin:12px 0 4px}
+#setup button{font-size:16px;padding:12px 16px}
+#setupBody h5{margin:18px 0 6px;font-size:11px;letter-spacing:1.5px;color:#888;text-transform:uppercase}
 #lobbyMsg{color:var(--red);margin-top:12px;min-height:20px;font-size:14px;text-align:center}
 /* stage */
 #game{position:fixed;inset:0;background:var(--bg) radial-gradient(ellipse at 50% 40%,#2f2f2f 0%,#232323 70%)}
@@ -189,6 +194,12 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
   <div class="row"><input id="codeIn" placeholder="Table code" maxlength="8" style="text-transform:uppercase"><button id="joinBtn">Join</button></div>
   <div id="lobbyMsg"></div>
 </div>
+<div id="setup" class="hidden">
+  <h1>TABLE SETUP</h1>
+  <p>Pick the house rules for tonight. You can still change them mid-game from the Table sidebar.</p>
+  <div id="setupBody"></div>
+  <div class="row" style="margin-top:18px"><button id="setupBack" style="background:#333">Back</button><button class="primary" id="setupGo" style="flex:1">OPEN TABLE</button></div>
+</div>
 
 
 <div id="game" class="hidden"><div id="stage">
@@ -262,7 +273,7 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
   <div class="note">Silent chips (not logged):</div>
   <div class="row" style="gap:6px;margin-bottom:8px"><select id="cChipP" style="width:110px;padding:6px"></select><input type="number" id="cChipN" value="100" min="1" style="width:70px;padding:6px"><button id="cChipAdd" style="padding:6px 10px;background:#1f262d">+</button><button id="cChipSub" style="padding:6px 10px;background:#1f262d">&minus;</button></div>
   <button class="danger" id="cReveal" style="width:100%;margin-top:4px">Reveal the prank to everyone</button>
-  <div class="note" style="margin-top:8px">Open with the ` key, triple-click the logo, or type /admin in chat. Esc hides. Nobody else can open this.</div>
+  <div class="note" style="margin-top:8px">Open by clicking the logo 5 times quickly. Esc hides. Only the table owner can open this.</div>
 </div>
 
 <div id="prank" class="hidden"><div class="box">
@@ -950,7 +961,7 @@ function showPrank(v){
 }
 $('#unitBtn').onclick = () => { UNIT = UNIT === 'bb' ? 'chips' : 'bb'; sset(localStorage, 'kuku-unit', UNIT); actKey = ''; if (V) render(V); };
 $('#logBtn').onclick = () => $('#side').classList.toggle('hidden');
-$('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ const t = e.target.value.trim(); if (t === '/admin'){ e.target.value = ''; if (ROLE === 'host') toggleCheat(); return; } if (t){ send({ t:'chat', text:t.slice(0,200) }); e.target.value = ''; } } });
+$('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ const t = e.target.value.trim(); if (t){ send({ t:'chat', text:t.slice(0,200) }); e.target.value = ''; } } });
 // ---------- sound effects (made in code, no audio files) ----------
 let SOUND = sget(localStorage, 'kuku-sound') !== 'off';
 let AC = null;
@@ -1019,21 +1030,39 @@ const SIDE = [
   { k:'hint', t:'bool', l:'Show your hand strength', d:'Your current hand name under your cards' },
   { k:'auto', t:'bool', l:'Auto-deal next hand', d:'Deals 6 seconds after each hand' },
 ];
+function ruleRows(S, editable, extra){
+  let h = '';
+  SIDE.concat(extra || []).forEach(r => {
+    if (r.h){ h += '<h5>' + r.h + '</h5>'; return; }
+    if (r.show && !r.show(S)) return;
+    const ctl = r.t === 'bool'
+      ? '<label class="sw"><input type="checkbox" data-k="' + r.k + '"' + (S[r.k] ? ' checked' : '') + (editable ? '' : ' disabled') + '><span></span></label>'
+      : '<input type="number" min="0" data-k="' + r.k + '" value="' + S[r.k] + '"' + (editable ? '' : ' disabled') + '>';
+    h += '<div class="tsRow"><div><div class="l">' + r.l + '</div><div class="d">' + r.d + '</div></div>' + ctl + '</div>';
+  });
+  return h;
+}
+const SETUP_EXTRA = [{ k:'stack', t:'num', l:'Starting stack', d:'Chips each player starts with' }];
+let SETUP = null, SETUP_MODE = 'online';
+function readSetup(el, S){ const k = el.dataset.k; if (el.type === 'checkbox') S[k] = el.checked; else { const x = Math.floor(Number(el.value)); if (x >= 0) S[k] = x; } S.sb = Math.max(1, S.sb); S.bb = Math.max(S.sb, S.bb); S.stack = Math.max(1, S.stack); }
+function renderSetup(){
+  $('#setupBody').innerHTML = ruleRows(SETUP, true, [{ h:'Players' }].concat(SETUP_EXTRA));
+  $('#setupBody').querySelectorAll('[data-k]').forEach(el => el.onchange = () => { readSetup(el, SETUP); sset(localStorage, 'kuku-setup', JSON.stringify(SETUP)); if (el.type === 'checkbox') renderSetup(); });
+}
+function openSetup(mode){
+  const n = getName(); if (!n) return; MYNAME = n; SETUP_MODE = mode;
+  let saved = {}; try { saved = JSON.parse(sget(localStorage, 'kuku-setup') || '{}') || {}; } catch(e){}
+  SETUP = { ...DEFAULTS, ...saved };
+  $('#setupGo').textContent = mode === 'bots' ? 'START PRACTICE' : 'OPEN TABLE';
+  hide('lobby'); show('setup'); renderSetup();
+}
 let sideKey = '';
 function renderSidebar(v){
   const S = v.settings, host = v.isHost;
   const key = JSON.stringify(S) + host;
   if (key === sideKey || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#tsBody') && document.activeElement.type === 'number')) return;
   sideKey = key;
-  let h = '';
-  SIDE.forEach(r => {
-    if (r.h){ h += '<h5>' + r.h + '</h5>'; return; }
-    if (r.show && !r.show(S)) return;
-    const ctl = r.t === 'bool'
-      ? '<label class="sw"><input type="checkbox" data-k="' + r.k + '"' + (S[r.k] ? ' checked' : '') + (host ? '' : ' disabled') + '><span></span></label>'
-      : '<input type="number" min="0" data-k="' + r.k + '" value="' + S[r.k] + '"' + (host ? '' : ' disabled') + '>';
-    h += '<div class="tsRow"><div><div class="l">' + r.l + '</div><div class="d">' + r.d + '</div></div>' + ctl + '</div>';
-  });
+  let h = ruleRows(S, host);
   h += '<div class="tsNote">' + (host ? 'Changes apply straight away for everyone. Blinds and bomb pots kick in from the next hand.' : 'Only the table owner can change these.') + '</div>';
   $('#tsBody').innerHTML = h;
   if (!host) return;
@@ -1078,10 +1107,9 @@ function renderCheat(){
 function toggleCheat(){ if (ROLE === 'host') $('#cheat').classList.toggle('hidden'); }
 document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-  if (e.key === '`') toggleCheat();
   if (e.key === 'Escape') hide('cheat');
 });
-let logoClicks = []; $('#logo').addEventListener('click', () => { const t = Date.now(); logoClicks = logoClicks.filter(x => t - x < 700); logoClicks.push(t); if (logoClicks.length >= 3){ logoClicks = []; toggleCheat(); } });
+let logoClicks = []; $('#logo').addEventListener('click', () => { const t = Date.now(); logoClicks = logoClicks.filter(x => t - x < 1500); logoClicks.push(t); if (logoClicks.length >= 5){ logoClicks = []; toggleCheat(); } });
 $('#cXray').onchange = e => { G.cheat.xray = e.target.checked; sync(); };
 $('#cVictim').onchange = e => { G.cheat.victim = e.target.value; sync(); };
 $('#cLuck').oninput = e => { G.cheat.luck = +e.target.value; renderCheat(); save(); };
@@ -1123,8 +1151,8 @@ $('#copyBtn').onclick = copyInvite; $('#copyBtn2').onclick = copyInvite;
 $('#nameIn').value = sget(localStorage, 'kuku-name') || '';
 if (PARAMS.get('t')) $('#codeIn').value = PARAMS.get('t').toUpperCase();
 function getName(){ const n = $('#nameIn').value.trim(); if (!n){ $('#lobbyMsg').textContent = 'Enter your name first.'; return null; } sset(localStorage, 'kuku-name', n); return n.slice(0,16); }
-function enterGame(){ hide('lobby'); show('game'); fitStage(); }
-async function becomeHost(code, restored, offline){
+function enterGame(){ hide('lobby'); hide('setup'); show('game'); fitStage(); }
+async function becomeHost(code, restored, offline, settings){
   ROLE = 'host'; CODE = code;
   $('#lobbyMsg').textContent = 'Opening table…';
   if (offline) NET = { send(){} };
@@ -1132,6 +1160,7 @@ async function becomeHost(code, restored, offline){
   catch(e){ $('#lobbyMsg').textContent = e.type === 'unavailable-id' ? 'That table code is taken. Try again.' : ('Could not open the table: ' + (e.message || e.type || e)); ROLE = null; return; }
   if (!restored){
     G = newGame();
+    if (settings) G.settings = { ...DEFAULTS, ...settings };
     G.players.push({ id:hostId(), name:MYNAME, chips:G.settings.stack, connected:true });
   } else {
     G = restored; G.settings = { ...DEFAULTS, ...G.settings }; G.cheat = { cold:0, ...G.cheat }; const me = P(hostId()); if (me) me.connected = true;
@@ -1141,14 +1170,21 @@ async function becomeHost(code, restored, offline){
   try { history.replaceState(null, '', '?t=' + code + '&host=1' + (LOCAL ? '&local=1' : '')); } catch(e){}
   enterGame(); sync();
 }
-$('#botBtn').onclick = async () => {
-  const n = getName(); if (!n) return; MYNAME = n;
-  await becomeHost(rid(5), null, true);
+async function startBots(settings){
+  await becomeHost(rid(5), null, true, settings);
   ['Lukas','Sven','Marco'].forEach((nm, i) => G.players.push({ id:'bot-' + i, name:nm, chips:G.settings.stack, connected:true, bot:true }));
   G.offline = true; G.cheat.victim = 'bot-0'; glog('Practice table: you are playing against bots');
   sync();
 };
-$('#createBtn').onclick = () => { const n = getName(); if (!n) return; MYNAME = n; becomeHost(rid(5)); };
+$('#botBtn').onclick = () => openSetup('bots');
+$('#createBtn').onclick = () => openSetup('online');
+$('#setupBack').onclick = () => { hide('setup'); show('lobby'); };
+$('#setupGo').onclick = async () => {
+  const S = { ...SETUP }; $('#setupGo').disabled = true;
+  hide('setup'); show('lobby');
+  if (SETUP_MODE === 'bots') await startBots(S); else await becomeHost(rid(5), null, false, S);
+  $('#setupGo').disabled = false;
+};
 $('#joinBtn').onclick = async () => {
   const n = getName(); if (!n) return; MYNAME = n;
   const code = $('#codeIn').value.trim().toUpperCase(); if (!code){ $('#lobbyMsg').textContent = 'Enter the table code.'; return; }
