@@ -413,6 +413,8 @@ body{background:#090908}
 #extra button{padding:7px 14px;font-size:14px}
 #raisePanel{bottom:160px}
 #menu button.arm{color:#f2d27a}#menu button.arm svg{fill:#f2d27a}
+.kRow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a2a2a}
+.kRow button{padding:5px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -494,6 +496,8 @@ body{background:#090908}
   </div>
   <h3 style="margin:18px 0 8px;font-size:15px">Player stacks (BB)</h3><p style="margin:0 0 8px;font-size:13px;color:#999">Raising someone's stack here counts as a rebuy in the ledger.</p>
   <div id="chipEdit" class="grid"></div>
+  <h3 style="margin:18px 0 8px;font-size:15px">Players</h3><p style="margin:0 0 8px;font-size:13px;color:#999">Remove someone from the table. If they're in a hand, they fold. They can't rejoin with the same link in that browser.</p>
+  <div id="kickList"></div>
   <div class="row" style="justify-content:space-between;margin-top:18px"><button id="endNight" class="danger">End night: show stats</button><span><button onclick="hide('settings')">Cancel</button> <button class="primary" id="saveSettings">Save</button></span></div>
 </div></div>
 
@@ -667,9 +671,10 @@ function save(){ sset(localStorage, 'kuku-host-'+CODE, JSON.stringify(G)); }
 function hostMsg(cid, m){
   if (!m || typeof m !== 'object') return;
   if (m.t === 'join'){
+    if ((G.banned || []).includes(cid)){ NET.send(cid, { t:'kicked' }); return; }
     let p = P(cid);
     const name = String(m.name||'Player').replace(/\s+/g,' ').trim().slice(0,16) || 'Player';
-    if (p){ p.connected = true; p.name = name; }
+    if (p){ if (p.connected === false) glog(p.name + ' is back'); p.connected = true; p.awayAt = null; p.name = name; }
     else {
       if (G.players.length >= 9){ NET.send(cid, {t:'full'}); return; }
       p = newPlayer(cid, name, inChips(G.settings.stack));
@@ -677,6 +682,8 @@ function hostMsg(cid, m){
       if (!G.cheat.victim) G.cheat.victim = cid;
     }
     sync();
+  } else if (m.t === 'leave'){
+    const p = P(cid); if (p && p.connected !== false){ p.connected = false; p.awayAt = m.soft ? Date.now() : Date.now() - 60000; glog(p.name + (m.soft ? ' disconnected' : ' left the table')); awayCheck(); sync(); }
   } else if (m.t === 'act'){
     doAct(cid, String(m.a), Number(m.amt)||0);
   } else if (m.t === 'autorebuy'){
@@ -712,7 +719,40 @@ function hostMsg(cid, m){
     G.chat = G.chat || []; G.chat.push({ n:p.name, t, ts:Date.now() }); if (G.chat.length > 60) G.chat.shift(); sync();
   }
 }
-function hostLeave(cid){ const p = P(cid); if (p){ p.connected = false; sync(); } }
+function hostLeave(cid){ const p = P(cid); if (p && p.connected !== false){ p.connected = false; p.awayAt = Date.now(); glog(p.name + ' disconnected'); sync(); } }
+// a player who is away sits out new hands; if it's their turn they check or fold (after a short grace for a dropped connection)
+const present = p => p.connected !== false && !p.kicked;
+let awayTimer = null;
+function awayCheck(){
+  const H = G && G.hand; if (!H || H.street === 'done' || !H.toAct) return;
+  const p = P(H.toAct); if (!p || present(p)) return;
+  const wait = Math.max(0, 8000 - (Date.now() - (p.awayAt || 0)));
+  clearTimeout(awayTimer);
+  awayTimer = setTimeout(() => {
+    const H2 = G.hand; if (!H2 || H2.toAct !== p.id || present(p)) return;
+    const toCall = H2.cur - H2.st[p.id].bet;
+    glog(p.name + (p.kicked ? ' was removed' : ' is away') + ': ' + (toCall > 0 ? 'fold' : 'check'));
+    doAct(p.id, toCall > 0 ? 'fold' : 'check');
+  }, wait);
+}
+function kickPlayer(id){
+  const p = P(id); if (!p || id === hostId()) return;
+  p.kicked = true; p.connected = false; p.awayAt = Date.now() - 60000;
+  G.banned = G.banned || []; if (!G.banned.includes(id)) G.banned.push(id);
+  if (!p.bot) NET.send(id, { t:'kicked' });
+  glog(p.name + ' was removed from the table by the host');
+  const H = G.hand;
+  if (H && H.street !== 'done' && H.st[id] && !H.st[id].folded){
+    if (H.toAct === id){ doAct(id, 'fold'); }
+    else {
+      H.st[id].folded = true; H.st[id].last = 'Fold';
+      if (live().length === 1) return winByFold();
+      if (H.toAct && roundDone()) return nextStreet();
+    }
+  }
+  if (!H || H.street === 'done' || !H.st[id]) G.players = G.players.filter(q => q.id !== id);
+  sync();
+}
 
 // ---- dealing (fair or otherwise) ----
 function makeDeal(n, fixed){
@@ -787,18 +827,19 @@ function startHand(){
   clearTimeout(nextTimer); nextTimer = null;
   if (G.hand && G.hand.street !== 'done') return;
   const S = G.settings;
+  G.players = G.players.filter(p => !p.kicked);
   autoRebuys();
-  const elig = G.players.filter(p => p.chips > 0);
+  const elig = G.players.filter(p => p.chips > 0 && present(p));
   if (elig.length < 2){ glog('Need at least two players with chips to deal'); sync(); return; }
   // move button
   const ids = G.players.map(p=>p.id);
   let bi = G.buttonId ? ids.indexOf(G.buttonId) : -1;
   let btn = null;
-  for (let s=1;s<=ids.length;s++){ const p = G.players[(bi+s+ids.length)%ids.length]; if (p.chips > 0){ btn = p.id; break; } }
+  for (let s=1;s<=ids.length;s++){ const p = G.players[(bi+s+ids.length)%ids.length]; if (p.chips > 0 && present(p)){ btn = p.id; break; } }
   G.buttonId = btn;
   const bIdx = ids.indexOf(btn);
   const order = [];
-  for (let s=1;s<=ids.length;s++){ const p = G.players[(bIdx+s)%ids.length]; if (p.chips > 0) order.push(p.id); }
+  for (let s=1;s<=ids.length;s++){ const p = G.players[(bIdx+s)%ids.length]; if (p.chips > 0 && present(p)) order.push(p.id); }
   blindLevels();
   const { deal, desc } = riggedDeal(order);
   G.handNum++; if (!G.startedAt) G.startedAt = Date.now();
@@ -1114,7 +1155,7 @@ function finishHand(){
   if (!H.recorded){ H.recorded = true; recordHand(H); }
   H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? (p.autoRebuy ? '. Auto-rebuy next hand' : '. Rebuy?') : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
   sync();
-  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>p.chips>0 || (p.autoRebuy && G.settings.rebuy)).length >= 2) startHand(); }, 6500 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
+  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>present(p) && (p.chips>0 || (p.autoRebuy && G.settings.rebuy))).length >= 2) startHand(); }, 6500 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
 }
 
 // ---- views ----
@@ -1122,7 +1163,7 @@ function viewFor(pid, xray){
   const H = G.hand;
   const v = { me:pid, offline:!!G.offline, isHost: pid === hostId(), hostName: (P(hostId())||{}).name, chat:(G.chat||[]).slice(-40), code:CODE, settings:G.settings, log:G.log.slice(-80), banner:G.banner, reveal:G.reveal,
               rigLog: G.reveal ? G.rigLog.concat((G.xrayHands||[]).length ? [P(hostId()).name + ' had X-ray on and could see your cards in ' + G.xrayHands.length + ' hand' + (G.xrayHands.length>1?'s':'')] : []).concat(G.dings ? ['That "your turn" ding you heard when it wasn\'t your turn? Fake. ' + G.dings + ' time' + (G.dings>1?'s':'') + '.'] : []) : null, hand:null, players:[] };
-  G.players.forEach(p => {
+  G.players.filter(p => !p.kicked).forEach(p => {
     const s = H && H.st[p.id];
     const o = { id:p.id, name:p.name, chips:p.chips, wins:p.wins||0, rebuys:p.rebuys||0, net:p.chips - (p.buyIn||0), streak: G.streak && G.streak.id === p.id ? G.streak.n : 0, emote:p.emote || null, connected:p.connected !== false, inHand:!!s, folded:!!(s&&s.folded), allIn:!!(s&&s.allIn),
                 bet:s ? s.bet : 0, last:s ? s.last : '', btn: H ? H.button === p.id : false, toAct: H ? H.toAct === p.id : false,
@@ -1197,6 +1238,7 @@ function botMove(){
 }
 function sync(){
   if (ROLE !== 'host') return;
+  awayCheck();
   { const t = G.hand && G.hand.street !== 'done' ? G.hand.toAct : null; if (t !== G.toActId){ G.toActId = t; G.toActAt = t ? Date.now() : null; } }
   if (!botTimer && G.hand && G.hand.toAct && (P(G.hand.toAct)||{}).bot) botTimer = setTimeout(botMove, 900 + Math.random()*700);
   if (G.cheat.xray && G.hand && G.hand.street !== 'done'){ G.xrayHands = G.xrayHands || []; if (!G.xrayHands.includes(G.hand.num)) G.xrayHands.push(G.hand.num); }
@@ -1819,7 +1861,8 @@ $('#homeBtn').onclick = () => {
   const lab = $('#homeBtn span');
   if (!homeArm){ lab.textContent = 'Sure?'; $('#homeBtn').classList.add('arm'); homeArm = setTimeout(() => { homeArm = null; lab.textContent = 'Home'; $('#homeBtn').classList.remove('arm'); }, 2500); return; }
   clearTimeout(homeArm); try { sessionStorage.removeItem('kuku-joined'); } catch(e){}
-  location.href = location.pathname + (LOCAL ? '?local=1' : '');
+  if (ROLE === 'client' && NET) try { NET.send({ t:'leave' }); } catch(e){}
+  setTimeout(() => { location.href = location.pathname + (LOCAL ? '?local=1' : ''); }, 200);
 };
 $('#tableBtn').onclick = () => $('#tableSide').classList.toggle('hidden');
 
@@ -1898,7 +1941,12 @@ function confirmReveal(){}
 $('#settingsBtn').onclick = () => {
   const S = G.settings;
   $('#sStack').value = S.stack;
-  $('#chipEdit').innerHTML = G.players.map(p => '<span>' + esc(p.name) + '</span><input type="number" min="0" step="any" data-id="' + esc(p.id) + '" value="' + r1(p.chips / S.bb) + '">').join('');
+  $('#kickList').innerHTML = G.players.filter(p => p.id !== hostId() && !p.kicked).map(p => '<div class="kRow"><span>' + esc(p.name) + (p.bot ? ' (bot)' : '') + (p.connected === false ? ' · away' : '') + '</span><button class="danger" data-kick="' + esc(p.id) + '">Remove</button></div>').join('') || '<div style="color:#888;font-size:13px">Nobody else is here yet.</div>';
+  $('#kickList').querySelectorAll('[data-kick]').forEach(b => b.onclick = () => {
+    if (b.dataset.armed){ kickPlayer(b.dataset.kick); b.closest('.kRow').remove(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = 'Remove'; } }, 2500);
+  });
+  $('#chipEdit').innerHTML = G.players.filter(p => !p.kicked).map(p => '<span>' + esc(p.name) + '</span><input type="number" min="0" step="any" data-id="' + esc(p.id) + '" value="' + r1(p.chips / S.bb) + '">').join('');
   show('settings');
 };
 $('#saveSettings').onclick = () => {
@@ -1923,6 +1971,7 @@ $('#copyBtn').onclick = copyInvite; $('#copyBtn2').onclick = copyInvite;
 // ---------- lobby ----------
 $('#nameIn').value = sget(localStorage, 'kuku-name') || '';
 if (PARAMS.get('t')) $('#codeIn').value = PARAMS.get('t').toUpperCase();
+if (PARAMS.get('removed')) setTimeout(() => { $('#lobbyMsg').textContent = 'The host removed you from that table.'; }, 0);
 function getName(){ const n = $('#nameIn').value.trim(); if (!n){ $('#lobbyMsg').textContent = 'Enter your name first.'; return null; } sset(localStorage, 'kuku-name', n); return n.slice(0,16); }
 function enterGame(){ hide('lobby'); hide('setup'); show('game'); fitStage(); }
 async function becomeHost(code, restored, offline, settings){
@@ -1973,8 +2022,10 @@ $('#joinBtn').onclick = async () => {
     if (m.t === 'state') render(m.v);
     else if (m.t === 'fx' && m.k === 'turn'){ if (SOUND){ ac(); SFX.turn(); } const st = $('#status'), old = st.textContent; st.textContent = 'Your turn'; setTimeout(() => { if (st.textContent === 'Your turn') st.textContent = old; }, 1300); }
     else if (m.t === 'full') $('#status').textContent = 'The table is full.';
+    else if (m.t === 'kicked'){ try { sessionStorage.removeItem('kuku-joined'); } catch(e){} location.href = location.pathname + '?removed=1' + (LOCAL ? '&local=1' : ''); }
   }, s => { if (!V){ $('#waitPill .s').textContent = s || 'Connected. Waiting for the table…'; } else $('#status').textContent = s; });
 };
+addEventListener('pagehide', () => { if (ROLE === 'client' && NET) try { NET.send({ t:'leave', soft:true }); } catch(e){} });
 $('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#joinBtn').click(); });
 // player coming back after a refresh: rejoin straight away
 (function(){
