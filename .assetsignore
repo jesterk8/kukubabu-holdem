@@ -1,11 +1,5 @@
-worker
-wrangler.jsonc
-.git
-.github
-node_modules
-package.json
-package-lock.json
-README.md
-.assetsignore
 .wrangler
-v1.html
+.git
+tools
+worker
+.gitignore
