@@ -1579,7 +1579,7 @@ $('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ const t 
 // ---------- sound effects (made in code, no audio files) ----------
 let SOUND = sget(localStorage, 'kuku-sound') !== 'off';
 let AC = null;
-function ac(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } } if (AC.state === 'suspended') AC.resume().catch(()=>{}); return AC; }
+function ac(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } loadSamples(); } if (AC.state === 'suspended') AC.resume().catch(()=>{}); return AC; }
 addEventListener('pointerdown', () => { if (SOUND) ac(); }, { once:false, passive:true });
 function tone(f, d, { type='sine', g=0.2, at=0, to=null } = {}){
   const c = ac(); if (!c) return; const t = c.currentTime + at;
@@ -1595,14 +1595,37 @@ function noise(d, { at=0, g=0.25, f=3000, q=1, to=null } = {}){
   const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(f, t); if (to) bp.frequency.exponentialRampToValueAtTime(to, t + d); bp.Q.value = q;
   const v = c.createGain(); v.gain.value = g; src.connect(bp).connect(v).connect(c.destination); src.start(t);
 }
+const SFILES = {
+  slide: ['card-slide-1','card-slide-2','card-slide-3','card-slide-4','card-slide-5'],
+  place: ['card-place-1','card-place-2','card-place-3','card-place-4'],
+  shove: ['card-shove-1','card-shove-2','card-shove-3'],
+  fan: ['card-fan-1'],
+  lay: ['chip-lay-1','chip-lay-2','chip-lay-3'],
+  handle: ['chips-handle-1','chips-handle-2','chips-handle-3'],
+  collide: ['chips-collide-1','chips-collide-2'],
+  stack: ['chips-stack-1','chips-stack-2','chips-stack-3','chips-stack-4','chips-stack-5','chips-stack-6'],
+};
+const SBUF = {}; let sLoading = false;
+function loadSamples(){
+  if (sLoading || !AC) return; sLoading = true;
+  Object.entries(SFILES).forEach(([k, files]) => { SBUF[k] = []; files.forEach(f => fetch('/sfx/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SBUF[k].push(buf)).catch(() => {})); });
+}
+function samp(k, at = 0, g = 0.8){
+  const c = ac(), list = SBUF[k]; if (!c || !list || !list.length) return false;
+  const src = c.createBufferSource(); src.buffer = list[Math.floor(Math.random() * list.length)];
+  src.playbackRate.value = 0.94 + Math.random() * 0.12;
+  const gn = c.createGain(); gn.gain.value = g; src.connect(gn).connect(c.destination); src.start(c.currentTime + at); return true;
+}
 const SFX = {
-  card(at=0){ noise(0.07, { at, g:0.35, f:2200, q:0.8 }); },
+  card(at=0){ if (!samp('slide', at, 0.55)) noise(0.07, { at, g:0.35, f:2200, q:0.8 }); },
+  flip(at=0){ if (!samp('place', at, 0.9)) SFX.card(at); },
+  reveal(){ if (!samp('fan', 0, 0.8)) SFX.card(); },
   deal(n){ for (let i=0;i<n;i++) SFX.card(i*0.09); },
   chip(at=0){ tone(3200 + Math.random()*800, 0.045, { type:'triangle', g:0.12, at }); tone(5200 + Math.random()*600, 0.03, { g:0.06, at:at+0.012 }); },
-  bet(){ for (let i=0;i<3;i++) SFX.chip(i*0.055); },
-  allin(){ for (let i=0;i<9;i++) SFX.chip(i*0.045); },
+  bet(){ if (samp('handle', 0, 0.8)) return; for (let i=0;i<3;i++) SFX.chip(i*0.055); },
+  allin(){ if (samp('collide', 0, 1)){ samp('stack', 0.14, 0.9); samp('handle', 0.3, 0.8); samp('stack', 0.45, 0.7); return; } for (let i=0;i<9;i++) SFX.chip(i*0.045); },
   check(){ tone(170, 0.09, { g:0.45, to:90 }); noise(0.03, { g:0.2, f:700 }); tone(170, 0.09, { g:0.45, to:90, at:0.13 }); noise(0.03, { g:0.2, f:700, at:0.13 }); },
-  fold(){ noise(0.28, { g:0.22, f:1800, to:400, q:0.7 }); },
+  fold(){ if (!samp('shove', 0, 0.6)) noise(0.28, { g:0.22, f:1800, to:400, q:0.7 }); },
   turn(){ tone(880, 0.18, { g:0.16 }); tone(1320, 0.3, { g:0.14, at:0.12 }); },
   trombone(){ const c = ac(); if (!c) return; [[392,0],[370,0.42],[349,0.84],[330,1.26]].forEach(([f, at], i) => { const last = i === 3; const t = c.currentTime + at; const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); if (last){ const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + 1.3); o.frequency.linearRampToValueAtTime(f - 25, t + 1.2); } lp.type = 'lowpass'; lp.frequency.value = 1200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + (last ? 1.3 : 0.4)); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + (last ? 1.35 : 0.45)); }); },
   airhorn(){ [[0,0.2],[0.27,0.2],[0.54,0.75]].forEach(([at, d]) => { [466, 471, 934].forEach((f, i) => tone(f, d, { type:'sawtooth', g: i === 2 ? 0.05 : 0.09, at })); }); },
@@ -1616,7 +1639,7 @@ const SFX = {
   drumroll(d = 2.6){ const n = Math.floor(d / 0.04); for (let i = 0; i < n; i++) noise(0.05, { at: i * 0.04, g: 0.05 + 0.3 * (i / n), f: 260 + Math.random() * 120, q: 1.2 }); noise(1.4, { at: d, g: 0.4, f: 7000, q: 0.4 }); tone(70, 0.3, { g:0.4, at:d, to:45 }); },
   ooh(){ for (let i = 0; i < 7; i++){ const f = 290 + Math.random() * 70; tone(f, 1.5, { type:'sine', g:0.035, at:Math.random() * 0.08, to: f * 1.18 }); tone(f * 2, 1.4, { type:'sine', g:0.012, at:0.05 }); } },
   fanfare(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.14, { type:'triangle', g:0.14, at:i * 0.11 })); tone(1047, 0.6, { type:'sine', g:0.08, at:0.33 }); },
-  win(){ for (let i=0;i<14;i++) SFX.chip(0.05*i + Math.random()*0.02); tone(660, 0.15, { g:0.08, at:0.05 }); tone(990, 0.25, { g:0.08, at:0.18 }); },
+  win(){ if (samp('stack', 0, 0.9)){ samp('stack', 0.18, 0.8); samp('handle', 0.35, 0.7); samp('stack', 0.55, 0.8); return; } for (let i=0;i<14;i++) SFX.chip(0.05*i + Math.random()*0.02); tone(660, 0.15, { g:0.08, at:0.05 }); tone(990, 0.25, { g:0.08, at:0.18 }); },
 };
 let sndPrev = null;
 function playSounds(v){
@@ -1627,8 +1650,9 @@ function playSounds(v){
   if (SOUND && prev && H && H.slow && !prev.slow) SFX.drumroll(3.3);
   if (!SOUND || !prev || !H) return;
   if (H.num !== prev.num){ SFX.deal(Math.min(6, v.players.filter(p=>p.inHand).length * 2)); return; }
-  if (H.board.length > prev.board) for (let i=0;i<H.board.length-prev.board;i++) SFX.card(i*0.35);
-  const b2 = H.board2 ? H.board2.length : 0, pb2 = prev.board2 || 0; if (b2 > pb2) for (let i=0;i<b2-Math.max(pb2, pb2 ? 0 : (H.ritBase||0));i++) SFX.card(i*0.35);
+  if (H.board.length > prev.board) for (let i=0;i<H.board.length-prev.board;i++) SFX.flip(i*0.35);
+  if (H.street === 'showdown' && prev.street !== 'showdown') SFX.reveal();
+  const b2 = H.board2 ? H.board2.length : 0, pb2 = prev.board2 || 0; if (b2 > pb2) for (let i=0;i<b2-Math.max(pb2, pb2 ? 0 : (H.ritBase||0));i++) SFX.flip(i*0.35);
   v.players.forEach(p => {
     const l = p.last || ''; if (!l || l === prev.last[p.id]) return;
     if (/all in/i.test(l)) SFX.allin();
@@ -1835,7 +1859,7 @@ async function becomeHost(code, restored, offline, settings){
     if (G.hand && G.hand.street === 'showdown') settleShowdown();
     if (G.hand && G.hand.street === 'done' && G.settings.auto) finishHand();
   }
-  try { history.replaceState(null, '', '?t=' + code + '&host=1' + (LOCAL ? '&local=1' : '')); } catch(e){}
+  try { history.replaceState(null, '', '?t=' + code + (LOCAL ? '&local=1' : '')); } catch(e){}
   enterGame(); sync();
 }
 async function startBots(settings){
@@ -1873,12 +1897,13 @@ $('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#joinB
 // player coming back after a refresh: rejoin straight away
 (function(){
   const code = (PARAMS.get('t') || '').toUpperCase();
-  if (code && PARAMS.get('host') !== '1' && sget(sessionStorage, 'kuku-joined') === code && $('#nameIn').value.trim()) setTimeout(() => $('#joinBtn').click(), 0);
+  let mine = false; try { const g = JSON.parse(sget(localStorage, 'kuku-host-' + code) || 'null'); mine = !!(g && g.players.some(p => p.id === CID)); } catch(e){}
+  if (code && !mine && sget(sessionStorage, 'kuku-joined') === code && $('#nameIn').value.trim()) setTimeout(() => $('#joinBtn').click(), 0);
 })();
 // host coming back after a refresh
 (function(){
   const code = (PARAMS.get('t') || '').toUpperCase();
-  if (PARAMS.get('host') === '1' && code){
+  if (code){
     const raw = sget(localStorage, 'kuku-host-' + code);
     if (raw){ try { const g = JSON.parse(raw); MYNAME = (g.players.find(p=>p.id===CID) || {}).name || sget(localStorage,'kuku-name') || 'Host'; if (g.players.some(p=>p.id===CID)) becomeHost(code, g, !!g.offline); } catch(e){} }
   }
