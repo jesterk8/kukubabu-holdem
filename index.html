@@ -2,7 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kukubabou">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Kukubabou Hold'em</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -438,15 +447,46 @@ body{background:#090908}
 .card.pic img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
 .card.pic.win{box-shadow:0 0 0 4px #e9c46a,0 5px 12px rgba(0,0,0,.55)}
 .card.pic.faceup{box-shadow:0 0 0 3px #7fd3ff,0 5px 12px rgba(0,0,0,.55)}
-.card{width:64px;height:90px}
-.card.big{width:92px;height:129px}
-.cards{gap:4px}
-.tower{left:236px}
-.handNm.tn{top:178px}
+.card{width:76px;height:107px}
+.card.big{width:100px;height:140px}
+.cards{gap:4px;left:84px !important}
+.tower{left:248px}
+.handNm.tn{top:196px}
+#board{top:268px}
+#status{top:418px}
+#dealBtn{top:446px}
 .k-tower{gap:1px !important}
-#raisePanel{left:400px !important;width:360px !important}
+#raisePanel{left:420px !important;width:340px !important}
 #raisePanel .pre{gap:6px}
 #raisePanel .pre button{font-size:15px;padding:12px 2px}
+/* phones */
+html,body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#stage{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#stage input,#stage textarea{-webkit-user-select:text;user-select:text}
+html.rot body{position:fixed;top:0;left:0;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg) translateY(-100%);overflow:hidden}
+html.compact .slot.empty{display:none}
+html.compact #chatList{font-size:19px}
+html.compact #chatIn{font-size:19px;padding:10px 12px}
+html.compact #extra button{font-size:19px;padding:10px 16px}
+html.compact #logBtn,html.compact #histBtn,html.compact #statBtn{font-size:16px}
+html.compact #code{font-size:20px}
+html.compact .handNm{font-size:20px}
+html.compact .bet .amt{font-size:22px}
+html.compact .act{font-size:30px}
+html.compact .act small{font-size:21px}
+html.compact #raisePanel .pre button{font-size:17px;padding:16px 1px;white-space:nowrap}
+html.compact #raisePanel .go{font-size:24px;padding:18px}
+html.compact #raisePanel .row input[type=number]{font-size:24px}
+html.compact #raisePanel input[type=range]{height:36px}
+html.compact #menu button{font-size:12px}
+html.compact #status{font-size:20px}
+html.compact .bubble{font-size:24px}
+html.compact .pod .nm{font-size:22px}
+html.compact .pod .stk{font-size:26px}
+@media (max-width:520px){ #lobby,#setup{margin:4vh 12px;padding:22px 18px} .modal .box{width:94%;padding:18px} #tableSide{width:min(330px,88vw)} }
+.act.fold.armed{background:rgba(217,83,79,.22);font-size:19px}
+.act.nudge{animation:nudge .5s ease-in-out 3;box-shadow:0 0 0 3px #e9c46a}
+@keyframes nudge{50%{transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -1462,8 +1502,20 @@ function cardHTML(c, opts={}){
   return '<div class="card pic' + (red?' red':'') + (opts.big?' big':'') + (opts.xray?' xray':'') + (opts.win?' win':'') + '"><img src="/cards/' + file + '.svg" alt="' + RNAME[r] + SUITS[su(c)] + '" draggable="false"></div>';
 }
 function avColor(name){ let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return 'hsl(' + h + ',42%,46%)'; }
-function fitStage(){ const k = Math.min(innerWidth/1512, innerHeight/801); $('#stage').style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }
+// On a phone held upright the table is turned sideways so it fills the screen; turn the phone to play.
+function fitStage(){
+  const inGame = !$('#game').classList.contains('hidden');
+  const rot = inGame && innerHeight > innerWidth && matchMedia('(pointer: coarse)').matches;
+  document.documentElement.classList.toggle('rot', rot);
+  const W = rot ? innerHeight : innerWidth, Hh = rot ? innerWidth : innerHeight;
+  const k = Math.min(W / 1512, Hh / 801);
+  document.documentElement.classList.toggle('compact', k < 0.62);
+  $('#stage').style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+}
 addEventListener('resize', fitStage);
+addEventListener('orientationchange', () => setTimeout(fitStage, 150));
+// phones only allow sound after a tap: wake the audio on the first touch
+addEventListener('touchstart', function wake(){ if (SOUND) ac(); removeEventListener('touchstart', wake); }, { passive:true });
 function render(v){
   V = v; fitStage();
   const H = v.hand, n = v.players.length;
@@ -1508,10 +1560,10 @@ function render(v){
     const px = x + 129, py = y + 46;
     if (p.last && !p.folded && H && H.street !== 'done' && !/^(SB|BB|Ante)/.test(p.last)){
       const word = p.last.split(' ')[0].toLowerCase();
-      let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 155; ay = y - 108; } else if (top){ ax = x + 40; ay = y + 128; }
+      let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 300; ay = y - 70; } else if (top){ ax = x + 40; ay = y + 140; }
       html += '<div class="bubble" style="left:' + ax + 'px;top:' + ay + 'px">' + esc(word) + '</div>';
     }
-    if (p.bet > 0 && !(H && H.street === 'done')){ let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x + 40; by = y - 22; } else if (top){ bx = x + 300; by = y + 150; } html += '<div class="bet" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
+    if (p.bet > 0 && !(H && H.street === 'done')){ let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x + 40; by = y - 22; } else if (top){ bx = x + 335; by = y + 132; } html += '<div class="bet" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
     if (p.btn){ const side = Math.abs(CX-px) > 2*Math.abs(CY-py); const dx = px + (CX-px)*(side?0.42:0.3) + (side?0:70), dy = py + (CY-py)*(side?0.42:0.3) + (side?42:0); html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
   });
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span></div>'; });
@@ -1658,6 +1710,13 @@ function renderActions(v){
   el.querySelectorAll('.pre button').forEach(b => b.onclick = () => { r.value = b.dataset.p; nIn.value = toBB(b.dataset.p); upd(); });
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a;
+    // folding when you could check for free: ask first
+    if (a === 'fold' && canCheck && !b.dataset.armed){
+      b.dataset.armed = '1'; b.classList.add('armed'); b.innerHTML = 'Fold?<small>Check is free</small>';
+      const ck = el.querySelector('[data-a="check"]'); if (ck) ck.classList.add('nudge');
+      setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.classList.remove('armed'); b.textContent = 'Fold'; if (ck) ck.classList.remove('nudge'); } }, 3000);
+      return;
+    }
     let amt = 0;
     if (a === 'raise'){ amt = Math.floor(Number(r.value)); if (!(amt >= my.minTo)) amt = my.minTo; if (amt > my.maxTo) amt = my.maxTo; }
     actKey = 'sent'; el.innerHTML = '';
