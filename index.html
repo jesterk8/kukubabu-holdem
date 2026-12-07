@@ -519,6 +519,12 @@ html.four .cs.k-bet .ccol,html.four .cs.k-pot .ccol{transform:scale(1.25);transf
 #volPop .t{font-size:11px;color:#999;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
 #volPop .vr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:14px;color:#ddd}
 #volPop input[type=range]{width:130px}
+#pauseOv{position:absolute;left:300px;top:250px;width:900px;height:240px;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#pauseOv .pb{pointer-events:auto;background:rgba(10,10,10,.88);border:2px solid #e9c46a;border-radius:18px;padding:22px 44px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#pauseOv .pt{font-size:44px;font-weight:900;color:#e9c46a;letter-spacing:3px}
+#pauseOv #pauseBy{font-size:18px;color:#ddd;margin:6px 0 14px}
+#pauseOv button{font-size:20px;padding:10px 34px}
+#stage.paused .timer{animation-play-state:paused !important}
 </style>
 </head>
 <body>
@@ -562,6 +568,7 @@ html.four .cs.k-bet .ccol,html.four .cs.k-pot .ccol{transform:scale(1.25);transf
   <button id="sbBtn" title="Soundboard: plays for everyone">&#128239;</button>
   <div id="sbPop" class="hidden"></div>
   <div id="volPop" class="hidden"></div>
+  <div id="pauseOv" class="hidden"><div class="pb"><div class="pt">&#10074;&#10074; PAUSED</div><div id="pauseBy"></div><button id="resumeBtn" class="primary">Resume</button></div></div>
   <div id="rim"></div><div id="felt"></div>
   <div id="potPill"></div>
   <div id="board"></div>
@@ -807,6 +814,8 @@ function hostMsg(cid, m){
     sync();
   } else if (m.t === 'leave'){
     const p = P(cid); if (p && p.connected !== false){ p.connected = false; p.awayAt = m.soft ? Date.now() : Date.now() - 60000; glog(p.name + (m.soft ? ' disconnected' : ' left the table')); awayCheck(); sync(); }
+  } else if (m.t === 'pause'){
+    const p = P(cid); if (p) togglePause(p.name);
   } else if (m.t === 'act'){
     doAct(cid, String(m.a), Number(m.amt)||0);
   } else if (m.t === 'autorebuy'){
@@ -903,6 +912,24 @@ function demote(){
   ROLE = 'client'; G = null; V = null; const cp = $('#cheat'); if (cp) cp.classList.add('hidden');
   setTimeout(() => joinTable(CODE), 1500);
 }
+function togglePause(name){
+  const H = G.hand;
+  if (!G.paused){
+    G.paused = { by:name, at:Date.now() };
+    clearTimeout(turnTimer); clearTimeout(awayTimer); clearTimeout(botTimer); botTimer = null;
+    if (nextTimer){ clearTimeout(nextTimer); nextTimer = null; G.paused.deal = true; }
+    if (H && H.clock) H.clock.left = Math.max(0, H.clock.end - Date.now());
+    glog(name + ' paused the game');
+  } else {
+    const gap = Date.now() - G.paused.at, deal = G.paused.deal; G.paused = null;
+    if (G.blindClock) G.blindClock += gap;
+    if (H && H.clock && H.clock.left != null){ H.clock.end = Date.now() + H.clock.left; delete H.clock.left; armClock(); }
+    if (H && H.toAct && (P(H.toAct)||{}).awayAt) P(H.toAct).awayAt = Date.now();
+    glog(name + ' resumed the game');
+    if (deal || (G.settings.auto && (!G.hand || G.hand.street === 'done'))){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { nextTimer = null; if (!G.paused) startHand(); }, 2500); }
+  }
+  sync();
+}
 let turnTimer = null;
 function turnClock(){
   const H = G && G.hand, S = G.settings;
@@ -960,6 +987,7 @@ function hostId(){ return CID; }
 
 function startHand(){
   clearTimeout(nextTimer); nextTimer = null;
+  if (G.paused){ G.paused.deal = true; sync(); return; }
   if (G.hand && G.hand.street !== 'done') return;
   const S = G.settings;
   G.players = G.players.filter(p => !p.kicked);
@@ -1035,6 +1063,7 @@ function roundDone(){
   return a.every(id => H.st[id].acted && H.st[id].bet === H.cur);
 }
 function doAct(id, a, amt){
+  if (G.paused) return;
   if (G.hand && G.hand.toAct === id){ const H0 = G.hand, c = H0.clock; if (c && c.id === id && c.bank){ const p0 = P(id); if (p0) p0.bank = Math.max(0, Math.round((c.end - Date.now()) / 1000)); } H0.clock = null; H0.actSeq = (H0.actSeq || 0) + 1; }
   if (G.hand && G.hand.toAct === id && G.toActAt && G.toActId === id){ const st = (P(id)||{}).stats; if (st){ st.think = (st.think || 0) + Math.min(120000, Date.now() - G.toActAt); st.decisions = (st.decisions || 0) + 1; } G.toActAt = null; G.toActId = null; }
   const H = G.hand;
@@ -1312,7 +1341,7 @@ function viewFor(pid, see){
     v.players.push(o);
   });
   if (H){
-    v.hand = { num:H.num, street:H.street, board:H.board, board2:H.board2 || null, ritBase:H.ritBase || 0, clock: H.clock ? { id:H.clock.id, left:Math.max(0, H.clock.end - Date.now()), total:H.clock.total, bank:H.clock.bank } : null, potChips:H.potChips || null, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
+    v.hand = { num:H.num, street:H.street, board:H.board, board2:H.board2 || null, ritBase:H.ritBase || 0, clock: H.clock ? { id:H.clock.id, left: H.clock.left != null ? H.clock.left : Math.max(0, H.clock.end - Date.now()), total:H.clock.total, bank:H.clock.bank } : null, potChips:H.potChips || null, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
                rabbit: H.rabbit ? H.full.slice(H.board.length) : null, canRabbit: H.street === 'done' && H.board.length < 5 && !H.rabbit };
     const s = H.st[pid], p = P(pid);
     if (s && !s.folded && G.settings.hint && H.board.length >= 3) v.hand.myHand = eval7(H.holes[pid].concat(H.board), G.settings.kuku).name;
@@ -1332,10 +1361,11 @@ function viewFor(pid, see){
   v.sfx = G.sfx || null;
   v.canShow = !!(G.settings.showOn && H && H.street === 'preflop' && H.st[pid] && !H.st[pid].folded && H.shown[pid] == null);
   v.canShowHand = !!(H && H.street === 'done' && H.st[pid] && !H.revealIds.includes(pid) && !(H.showCards && !H.st[pid].folded));
+  v.paused = G.paused ? { by:G.paused.by } : null;
   v.sitOut = !!(me && me.sitOut);
   v.autoRebuy = !!(me && me.autoRebuy); v.rebuyOn = !!G.settings.rebuy;
   v.canRebuy = !!(G.settings.rebuy && me && me.chips === 0 && !(H && H.street !== 'done' && H.st[pid] && !H.st[pid].folded));
-  if (G.settings.blindsEvery > 0 && G.blindClock){ v.blinds = { level:(G.blindLevel||0) + 1, nextIn: Math.max(0, G.blindClock + ((G.blindLevel||0) + 1) * G.settings.blindsEvery * 60000 - Date.now()) }; }
+  if (G.settings.blindsEvery > 0 && G.blindClock){ v.blinds = { level:(G.blindLevel||0) + 1, nextIn: Math.max(0, G.blindClock + ((G.blindLevel||0) + 1) * G.settings.blindsEvery * 60000 - (G.paused ? G.paused.at : Date.now())), frozen: !!G.paused }; }
   v.history = (G.history || []).filter(h => !(H && H.slow && h.num === H.num)).slice(-15).map(h => ({ ...h, players: h.players.map(q => ({ ...q, holes: (q.open || q.id === pid || G.reveal) ? q.holes : (q.faceUp != null ? q.holes.map((c, i) => i === q.faceUp ? c : null) : null) })) }));
   v.stats = { elapsed: G.startedAt ? Date.now() - G.startedAt : 0, hands: G.handNum, players: G.players.map(p => { const st = p.stats || {}; return { name:p.name, won:st.won || 0, dealt:st.dealt || 0, sd:st.sdWins || 0, fold:st.foldWins || 0, byCat:st.byCat || {}, think: st.decisions ? Math.round(st.think / st.decisions / 100) / 10 : null, net:p.chips - (p.buyIn || 0) }; }) };
   if (H && H.slow) v.stats = null;
@@ -1363,6 +1393,7 @@ function finalStats(){
 let botTimer = null;
 function botMove(){
   botTimer = null;
+  if (G.paused) return;
   const H = G.hand; if (!H || !H.toAct) return;
   const p = P(H.toAct); if (!p || !p.bot) return;
   const my = viewFor(p.id, false).hand.my; if (!my) return; if (!my.canRaise) my.maxTo = H.cur;
@@ -1373,9 +1404,9 @@ function botMove(){
 }
 function sync(){
   if (ROLE !== 'host') return;
-  awayCheck(); turnClock(); pushSnap();
+  if (!G.paused){ awayCheck(); turnClock(); } pushSnap();
   { const t = G.hand && G.hand.street !== 'done' ? G.hand.toAct : null; if (t !== G.toActId){ G.toActId = t; G.toActAt = t ? Date.now() : null; } }
-  if (!botTimer && G.hand && G.hand.toAct && (P(G.hand.toAct)||{}).bot) botTimer = setTimeout(botMove, 900 + Math.random()*700);
+  if (!botTimer && !G.paused && G.hand && G.hand.toAct && (P(G.hand.toAct)||{}).bot) botTimer = setTimeout(botMove, 900 + Math.random()*700);
   if (EXT.preSync) EXT.preSync();
   G.players.forEach(p => { if (p.id !== hostId() && p.connected !== false) NET.send(p.id, { t:'state', v: viewFor(p.id, false) }); });
   render(viewFor(hostId(), !!(EXT.see && EXT.see())));
@@ -1644,6 +1675,8 @@ function render(v){
   const canSit = v.players.some(p => p.id === v.me);
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty' + (canSit ? ' sit' : '') + '" data-seat="' + ((si + mySeat) % 10) + '" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span>' + (canSit ? '<span class="sithere">Sit here</span>' : '') + '</div>'; });
   $('#seats').innerHTML = html;
+  $('#pauseOv').classList.toggle('hidden', !v.paused); if (v.paused) $('#pauseBy').textContent = 'Paused by ' + v.paused.by;
+  $('#stage').classList.toggle('paused', !!v.paused);
   $('#seats').querySelectorAll('.slot.sit').forEach(el => el.onclick = () => send({ t:'seat', s:+el.dataset.seat }));
   let board = '';
   const flipFx = (hx, k, i) => { if (ANIM.seen.has(k)) return hx; ANIM.seen.add(k); return hx.replace('class="card', 'style="animation-delay:' + (Math.max(0, i) * 0.35) + 's" class="card flip'); };
@@ -1702,6 +1735,7 @@ function render(v){
   if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += me.cards.map((c, ci) => '<button data-show="' + ci + '">Show ' + esc(cardTxt(c)) + ' face up</button>').join(''); }
   if (v.canSlow) ex += '<button data-x="slowroll" class="' + (v.slowOn ? 'hot' : '') + '">Slow-roll if I win: ' + (v.slowOn ? 'ON' : 'off') + '</button>';
   if (v.canRebuy && !v.autoRebuy) ex += '<button class="hot" data-x="rebuy">Rebuy ' + esc(v.settings.stack + ' BB') + '</button>';
+  if (v.players.some(p => p.id === v.me) && !v.offline) ex += '<button data-x="pause">' + (v.paused ? 'Resume' : '&#10074;&#10074; Pause game') + '</button>';
   if (v.players.some(p => p.id === v.me)) ex += '<button data-x="sitout" class="' + (v.sitOut ? 'hot' : '') + '">' + (v.sitOut ? 'Sitting out: deal me in' : 'Sit out') + '</button>';
   if (v.rebuyOn) ex += '<button data-x="autorebuy" class="' + (v.autoRebuy ? 'hot' : '') + '">Auto-rebuy: ' + (v.autoRebuy ? 'ON' : 'off') + '</button>';
   if (H && H.canRabbit) ex += '<button data-x="rabbit">Rabbit hunt</button>';
@@ -1712,7 +1746,7 @@ function render(v){
     $('#extra').querySelectorAll('[data-x]').forEach(b => b.onclick = () => send({ t:b.dataset.x }));
   }
   // blind levels
-  BLIND = v.blinds ? { level:v.blinds.level, at: Date.now() + v.blinds.nextIn } : null; tickBlinds();
+  BLIND = v.blinds ? { level:v.blinds.level, at: Date.now() + v.blinds.nextIn, frozen:v.blinds.frozen, left:v.blinds.nextIn } : null; tickBlinds();
   // end of night
   if (v.final){ if (statsKey !== JSON.stringify(v.final)){ statsKey = JSON.stringify(v.final); showStats(v); } }
   else if (statsKey){ statsKey = ''; hide('stats'); }
@@ -1828,12 +1862,12 @@ let BLIND = null, statsKey = '';
 function tickBlinds(){
   const el = $('#blindInfo'); if (!el) return;
   if (!BLIND){ el.textContent = ''; return; }
-  const ms = Math.max(0, BLIND.at - Date.now()), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
+  const ms = BLIND.frozen ? BLIND.left : Math.max(0, BLIND.at - Date.now()), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
   el.textContent = 'Level ' + BLIND.level + ' · blinds up in ' + m + ':' + String(sec).padStart(2,'0');
 }
 setInterval(tickBlinds, 1000);
 setInterval(() => { if (ROLE === 'host' && G && !G.offline && NETMODE !== 'relay') G.players.forEach(p => { if (!p.bot && p.id !== hostId() && p.connected !== false) NET.send(p.id, { t:'hb' }); }); }, 3000);
-setInterval(() => { document.querySelectorAll('#seats .tleft').forEach(el => { const s = Math.ceil((+el.dataset.end - Date.now()) / 1000); el.textContent = s <= 10 && s > 0 ? s + 's' : ''; }); }, 250);
+setInterval(() => { if (V && V.paused) return; document.querySelectorAll('#seats .tleft').forEach(el => { const s = Math.ceil((+el.dataset.end - Date.now()) / 1000); el.textContent = s <= 10 && s > 0 ? s + 's' : ''; }); }, 250);
 function showStats(v){
   const f = v.final;
   $('#statsSub').textContent = f.hands + ' hands played';
@@ -2039,6 +2073,7 @@ function renderVol(){
   $('#volBoard').oninput = e => { VOLS.board = +e.target.value; sset(localStorage, 'kuku-vol-board', VOLS.board); if (BUS) BUS.board.gain.value = VOLS.board; };
   $('#volBoard').onchange = () => { if (SOUND){ ac(); onBus('board', () => SFX.bruh()); } };
 }
+$('#resumeBtn').onclick = () => send({ t:'pause' });
 $('#soundBtn').onclick = e => { e.stopPropagation(); hide('sbPop'); renderVol(); $('#volPop').classList.toggle('hidden'); };
 document.addEventListener('click', e => { if (!e.target.closest('#volPop') && !e.target.closest('#soundBtn')) hide('volPop'); });
 
