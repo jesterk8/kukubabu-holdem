@@ -852,9 +852,21 @@ function winByFold(){
   settleHand([w], {});
   finishHand();
 }
+// Showdown in two beats, like pokernow: everyone's cards flip, a pause, then the pot goes to the winner
 function showdown(){
-  const H = G.hand; H.eq = null; H.street = 'showdown'; H.showCards = true; H.toAct = null;
+  const H = G.hand; if (H.street === 'showdown' || H.street === 'done') return;
+  const wasOpen = H.showCards;
+  H.eq = null; H.street = 'showdown'; H.showCards = true; H.toAct = null;
   if (H.board.length < 5) H.board = H.full.slice(0,5);
+  const L = live(), kk = G.settings.kuku;
+  L.forEach(id => { H.names[id] = eval7(H.holes[id].concat(H.board), kk).name + (H.board2 && H.board2.length === 5 ? ' / ' + eval7(H.holes[id].concat(H.board2), kk).name : ''); });
+  if (H.slowWant){ const sc = {}; L.forEach(id => sc[id] = eval7(H.holes[id].concat(H.board), kk).score); const best = Math.max(...L.map(id => sc[id])); H.slowHide = L.find(id => H.slowWant[id] && sc[id] === best) || null; }
+  glog('Showdown');
+  sync();
+  setTimeout(() => { if (G.hand === H && H.street === 'showdown') settleShowdown(); }, wasOpen ? 1800 : 2600);
+}
+function settleShowdown(){
+  const H = G.hand; H.slowHide = null;
   const boards = (H.rit && H.board2 && H.board2.length === 5) ? [H.board, H.board2] : [H.board];
   const L = live(), kk = G.settings.kuku;
   H.preChips = Object.fromEntries(G.players.map(p => [p.id, p.chips])); H.preWins = Object.fromEntries(G.players.map(p => [p.id, p.wins||0]));
@@ -981,7 +993,7 @@ function viewFor(pid, xray){
                 won: H && H.won[p.id] || 0, eq: H && H.eq && H.eq[p.id] != null && !(H.slow) ? H.eq[p.id] : null, handName: H && H.names[p.id] || '', cards:null, xray:false };
     if (s){
       const h = H.holes[p.id];
-      if (H.slow && H.slow.id === p.id && p.id !== pid && !G.reveal) o.cards = null;
+      if (((H.slow && H.slow.id === p.id) || H.slowHide === p.id) && p.id !== pid && !G.reveal){ o.cards = null; o.handName = ''; }
       else if (p.id === pid || G.reveal || (H.showCards && !s.folded) || H.revealIds.includes(p.id)) o.cards = h;
       else if (xray && h) { o.cards = h; o.xray = true; }
       else if (H.shown && H.shown[p.id] != null && !s.folded) o.cards = h.map((c, i) => i === H.shown[p.id] ? c : null);
@@ -1707,6 +1719,7 @@ async function becomeHost(code, restored, offline, settings){
   } else {
     G = restored; G.settings = { ...DEFAULTS, ...migrateBB(G.settings || {}) }; G.cheat = { cold:0, pick:'next', ...G.cheat }; G.streak = G.streak || { id:null, n:0 }; G.history = G.history || []; if (G.hand){ const H = G.hand; H.vpip = H.vpip || []; H.picked = H.picked || {}; H.shown = H.shown || {}; H.rest = H.rest || []; } G.players.forEach(p => { p.stats = p.stats || newStats(); if (p.buyIn == null) p.buyIn = inChips(G.settings.stack); p.rebuys = p.rebuys || 0; }); const me = P(hostId()); if (me) me.connected = true;
     G.players.forEach(p => { if (p.id !== hostId()) p.connected = false; });
+    if (G.hand && G.hand.street === 'showdown') settleShowdown();
     if (G.hand && G.hand.street === 'done' && G.settings.auto) finishHand();
   }
   try { history.replaceState(null, '', '?t=' + code + '&host=1' + (LOCAL ? '&local=1' : '')); } catch(e){}
