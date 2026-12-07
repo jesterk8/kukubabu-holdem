@@ -1833,17 +1833,21 @@ const SFILES = {
   handle: ['chips-handle-1','chips-handle-2','chips-handle-3'],
   collide: ['chips-collide-1','chips-collide-2'],
   stack: ['chips-stack-1','chips-stack-2','chips-stack-3','chips-stack-4','chips-stack-5','chips-stack-6'],
+  b_airhorn: ['board-airhorn'], b_bruh: ['board-bruh'], b_trombone: ['board-trombone'], b_drumroll: ['board-drumroll'], b_ooh: ['board-ooh'],
 };
 const SBUF = {}; let sLoading = false;
 function loadSamples(){
   if (sLoading || !AC) return; sLoading = true;
   Object.entries(SFILES).forEach(([k, files]) => { SBUF[k] = []; files.forEach(f => fetch('/sfx/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => SBUF[k].push(buf)).catch(() => {})); });
 }
-function samp(k, at = 0, g = 0.8){
+function samp(k, at = 0, g = 0.8, opts = {}){
   const c = ac(), list = SBUF[k]; if (!c || !list || !list.length) return false;
   const src = c.createBufferSource(); src.buffer = list[Math.floor(Math.random() * list.length)];
-  src.playbackRate.value = 0.94 + Math.random() * 0.12;
-  const gn = c.createGain(); gn.gain.value = g; src.connect(gn).connect(c.destination); src.start(c.currentTime + at); return true;
+  src.playbackRate.value = opts.exact ? 1 : 0.94 + Math.random() * 0.12;
+  const gn = c.createGain(), t = c.currentTime + at; gn.gain.value = g;
+  src.connect(gn).connect(c.destination); src.start(t);
+  if (opts.dur){ gn.gain.setValueAtTime(g, t + opts.dur - 0.08); gn.gain.linearRampToValueAtTime(0.0001, t + opts.dur); src.stop(t + opts.dur + 0.05); }
+  return true;
 }
 const SFX = {
   card(at=0){ if (!samp('slide', at, 0.55)) noise(0.07, { at, g:0.35, f:2200, q:0.8 }); },
@@ -1856,17 +1860,17 @@ const SFX = {
   check(){ tone(170, 0.09, { g:0.45, to:90 }); noise(0.03, { g:0.2, f:700 }); tone(170, 0.09, { g:0.45, to:90, at:0.13 }); noise(0.03, { g:0.2, f:700, at:0.13 }); },
   fold(){ if (!samp('shove', 0, 0.6)) noise(0.28, { g:0.22, f:1800, to:400, q:0.7 }); },
   turn(){ tone(880, 0.18, { g:0.16 }); tone(1320, 0.3, { g:0.14, at:0.12 }); },
-  trombone(){ const c = ac(); if (!c) return; [[392,0],[370,0.42],[349,0.84],[330,1.26]].forEach(([f, at], i) => { const last = i === 3; const t = c.currentTime + at; const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); if (last){ const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + 1.3); o.frequency.linearRampToValueAtTime(f - 25, t + 1.2); } lp.type = 'lowpass'; lp.frequency.value = 1200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + (last ? 1.3 : 0.4)); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + (last ? 1.35 : 0.45)); }); },
-  airhorn(){ [[0,0.2],[0.27,0.2],[0.54,0.75]].forEach(([at, d]) => { [466, 471, 934].forEach((f, i) => tone(f, d, { type:'sawtooth', g: i === 2 ? 0.05 : 0.09, at })); }); },
-  bruh(){ const c = ac(); if (!c) return; const t = c.currentTime;
+  trombone(){ if (samp('b_trombone', 0, 0.95, { exact:true })) return; const c = ac(); if (!c) return; [[392,0],[370,0.42],[349,0.84],[330,1.26]].forEach(([f, at], i) => { const last = i === 3; const t = c.currentTime + at; const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); if (last){ const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + 1.3); o.frequency.linearRampToValueAtTime(f - 25, t + 1.2); } lp.type = 'lowpass'; lp.frequency.value = 1200; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + (last ? 1.3 : 0.4)); o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + (last ? 1.35 : 0.45)); }); },
+  airhorn(){ if (samp('b_airhorn', 0, 0.95, { exact:true })) return; [[0,0.2],[0.27,0.2],[0.54,0.75]].forEach(([at, d]) => { [466, 471, 934].forEach((f, i) => tone(f, d, { type:'sawtooth', g: i === 2 ? 0.05 : 0.09, at })); }); },
+  bruh(){ if (samp('b_bruh', 0, 0.95, { exact:true })) return; const c = ac(); if (!c) return; const t = c.currentTime;
     noise(0.07, { g:0.25, f:500, q:0.8 });
     const o = c.createOscillator(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), mix = c.createGain();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t + 0.05); o.frequency.exponentialRampToValueAtTime(92, t + 0.6);
     f1.type = 'bandpass'; f1.frequency.value = 650; f1.Q.value = 6; f2.type = 'bandpass'; f2.frequency.value = 1150; f2.Q.value = 8;
     g.gain.setValueAtTime(0.0001, t + 0.04); g.gain.exponentialRampToValueAtTime(0.9, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
     o.connect(f1).connect(mix); o.connect(f2).connect(mix); mix.connect(g).connect(c.destination); o.start(t + 0.04); o.stop(t + 0.7); },
-  drumroll(d = 2.6){ const n = Math.floor(d / 0.04); for (let i = 0; i < n; i++) noise(0.05, { at: i * 0.04, g: 0.05 + 0.3 * (i / n), f: 260 + Math.random() * 120, q: 1.2 }); noise(1.4, { at: d, g: 0.4, f: 7000, q: 0.4 }); tone(70, 0.3, { g:0.4, at:d, to:45 }); },
-  ooh(){ for (let i = 0; i < 7; i++){ const f = 290 + Math.random() * 70; tone(f, 1.5, { type:'sine', g:0.035, at:Math.random() * 0.08, to: f * 1.18 }); tone(f * 2, 1.4, { type:'sine', g:0.012, at:0.05 }); } },
+  drumroll(d = 2.6){ if (samp('b_drumroll', 0, 0.9, { exact:true, dur:d })){ noise(1.4, { at: d, g: 0.4, f: 7000, q: 0.4 }); return; } const n = Math.floor(d / 0.04); for (let i = 0; i < n; i++) noise(0.05, { at: i * 0.04, g: 0.05 + 0.3 * (i / n), f: 260 + Math.random() * 120, q: 1.2 }); noise(1.4, { at: d, g: 0.4, f: 7000, q: 0.4 }); tone(70, 0.3, { g:0.4, at:d, to:45 }); },
+  ooh(){ if (samp('b_ooh', 0, 0.95, { exact:true })) return; for (let i = 0; i < 7; i++){ const f = 290 + Math.random() * 70; tone(f, 1.5, { type:'sine', g:0.035, at:Math.random() * 0.08, to: f * 1.18 }); tone(f * 2, 1.4, { type:'sine', g:0.012, at:0.05 }); } },
   fanfare(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.5 : 0.14, { type:'triangle', g:0.14, at:i * 0.11 })); tone(1047, 0.6, { type:'sine', g:0.08, at:0.33 }); },
   win(){ if (samp('stack', 0, 0.9)){ samp('stack', 0.18, 0.8); samp('handle', 0.35, 0.7); samp('stack', 0.55, 0.8); return; } for (let i=0;i<14;i++) SFX.chip(0.05*i + Math.random()*0.02); tone(660, 0.15, { g:0.08, at:0.05 }); tone(990, 0.25, { g:0.08, at:0.18 }); },
 };

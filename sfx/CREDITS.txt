@@ -1,0 +1,7 @@
+Card and chip sounds: Kenney Casino Audio (CC0), kenney.nl
+Soundboard (board-*.mp3), from Pixabay under the Pixabay Content License:
+  board-airhorn: "DJ airhorn sound" (freesound_community)
+  board-bruh: "Bruh Sound Effect #2" (freesound_community)
+  board-drumroll: "Drum roll sound effect" (pixabay id 278576)
+  board-ooh: "Crowd Shocked Reaction" (Universfield)
+  board-trombone: "wah wah sad trombone" (freesound_community)
