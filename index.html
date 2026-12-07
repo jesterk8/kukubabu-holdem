@@ -412,6 +412,7 @@ body{background:#090908}
 #extra{left:55px !important;top:auto !important;bottom:186px !important;width:420px !important;justify-content:flex-start !important;flex-wrap:wrap !important}
 #extra button{padding:7px 14px;font-size:14px}
 #raisePanel{bottom:160px}
+#menu button.arm{color:#f2d27a}#menu button.arm svg{fill:#f2d27a}
 </style>
 </head>
 <body>
@@ -438,6 +439,7 @@ body{background:#090908}
 <div id="game" class="hidden"><div id="stage">
   <div id="logo">KUKUBABOU <span>HOLD'EM</span></div>
   <div id="menu">
+    <button id="homeBtn"><svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span>Home</span></button>
     <button id="settingsBtn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="2.4" rx="1"/><rect x="3" y="10.8" width="18" height="2.4" rx="1"/><rect x="3" y="16.6" width="18" height="2.4" rx="1"/></svg>Options</button>
     <button id="rulesBtn"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z M8 9h8v1.6H8z M8 13h8v1.6H8z M8 17h5v1.6H8z" fill-rule="evenodd"/></svg>Rules</button>
     <button id="tableBtn"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zM3 11h12v2H3zM3 17h18v2H3zM17 10h4v4h-4z"/></svg>Table</button>
@@ -1812,6 +1814,13 @@ function renderSidebar(v){
     if (k === 'auto' && S2.auto && G.hand && G.hand.street === 'done' && !nextTimer) finishHand();
   });
 }
+let homeArm = null;
+$('#homeBtn').onclick = () => {
+  const lab = $('#homeBtn span');
+  if (!homeArm){ lab.textContent = 'Sure?'; $('#homeBtn').classList.add('arm'); homeArm = setTimeout(() => { homeArm = null; lab.textContent = 'Home'; $('#homeBtn').classList.remove('arm'); }, 2500); return; }
+  clearTimeout(homeArm); try { sessionStorage.removeItem('kuku-joined'); } catch(e){}
+  location.href = location.pathname + (LOCAL ? '?local=1' : '');
+};
 $('#tableBtn').onclick = () => $('#tableSide').classList.toggle('hidden');
 
 // ---------- cheat panel (host only) ----------
