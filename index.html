@@ -466,11 +466,7 @@ html.compact .pod .stk{font-size:26px}
 .act.nudge{animation:nudge .5s ease-in-out 3;box-shadow:0 0 0 3px #e9c46a}
 @keyframes nudge{50%{transform:translateY(-4px)}}
 /* bold corner index over the card art, so ranks read at a glance */
-.card.pic .ix{position:absolute;left:0;top:0;width:37%;padding:5% 0 7%;background:#fff;border-radius:6px 0 10px 0;display:flex;flex-direction:column;align-items:center;line-height:.9;font-family:'Nunito Sans',system-ui,sans-serif;color:#111;pointer-events:none}
-.card.pic .ix b{font-weight:900;font-size:27px;letter-spacing:-1.5px}
-.card.pic .ix i{font-style:normal;font-size:20px;margin-top:1px}
-.card.pic.big .ix b{font-size:36px}
-.card.pic.big .ix i{font-size:26px}
+.card.pic .ix{position:absolute;left:0;top:0;width:21%;height:auto;overflow:visible;stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;fill:currentColor;font-family:'Nunito Sans',Arial,Helvetica,sans-serif;color:#111;pointer-events:none;display:block}
 .card.pic.red .ix{color:#c8102e}
 /* four-colour deck */
 html.four .card.pic.s-d .ix{color:#1f5fd6}
@@ -1598,12 +1594,18 @@ function slotOf(p, i, v){
 }
 function fmtH(n){ return esc(fmtN(n)) + (UNIT === 'bb' ? '<small>BB</small>' : ''); }
 function fmtT(n){ return fmtN(n) + (UNIT === 'bb' ? ' BB' : ''); }
+const SUITPATH = [
+  'M12 1.5C9 6 3 9.2 3 13.6a4.6 4.6 0 0 0 8 3.1L9.6 22.5h4.8L13 16.7a4.6 4.6 0 0 0 8-3.1C21 9.2 15 6 12 1.5z',
+  'M12 22s-9.5-6-9.5-12.3A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 9.5 3.1C21.5 16 12 22 12 22z',
+  'M12 1l8 11-8 11-8-11z',
+  'M12 1.8a4.4 4.4 0 0 0-3.9 6.4A4.4 4.4 0 1 0 10.6 16l-1.1 6.5h5L13.4 16a4.4 4.4 0 1 0 2.5-7.8A4.4 4.4 0 0 0 12 1.8z'
+];
 function cardHTML(c, opts={}){
   if (c == null) return '<div class="card back' + (opts.big?' big':'') + '"></div>';
   const red = su(c) === 1 || su(c) === 2;
   const r = rk(c), file = 'SHDC'[su(c)] + ['2','3','4','5','6','7','8','9','10','j','q','k','a'][r];
   const sc = 'shdc'[su(c)];
-  return '<div class="card pic s-' + sc + (red?' red':'') + (opts.big?' big':'') + (opts.see?' see':'') + (opts.win?' win':'') + '"><img src="/cards/' + file + '.svg" alt="' + RNAME[r] + SUITS[su(c)] + '" draggable="false"><span class="ix"><b>' + RNAME[r] + '</b><i>' + SUITS[su(c)] + '</i></span></div>';
+  return '<div class="card pic s-' + sc + (red?' red':'') + (opts.big?' big':'') + (opts.see?' see':'') + (opts.win?' win':'') + '"><img src="/cards/' + file + '.svg" alt="' + RNAME[r] + SUITS[su(c)] + '" draggable="false"><svg class="ix" viewBox="0 0 40 88" aria-hidden="true"><rect x="0" y="0" width="30" height="66" rx="5" fill="#fff" stroke="none"/><text x="' + (r === 8 ? 19 : 20) + '" y="33" text-anchor="middle" font-size="' + (r === 8 ? 30 : 36) + '" font-weight="900" letter-spacing="' + (r === 8 ? -4 : 0) + '"' + (r === 8 ? ' transform="scale(.92 1)" transform-origin="20 0"' : '') + '>' + RNAME[r] + '</text><path transform="translate(5 40) scale(1.25)" d="' + SUITPATH[su(c)] + '"/></svg></div>';
 }
 function avColor(name){ let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return 'hsl(' + h + ',42%,46%)'; }
 // On a phone held upright the table is turned sideways so it fills the screen; turn the phone to play.
