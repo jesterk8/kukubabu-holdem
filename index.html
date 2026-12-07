@@ -111,7 +111,7 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 /* bottom left */
 #histBtn{position:absolute;left:174px;top:618px;width:113px;height:50px;border:1px solid #555;background:none;font-size:13px;color:#bbb;padding:0}
 #logBtn{position:absolute;left:55px;top:618px;width:113px;height:50px;border:1px solid #555;background:none;font-size:13px;color:#bbb;padding:0}
-#code{position:absolute;left:300px;top:622px;font-size:16px;color:#ddd;line-height:1.3}
+#code{position:absolute;left:385px;top:622px;font-size:16px;color:#ddd;line-height:1.3}
 #code a{color:#ddd;cursor:pointer;text-decoration:underline}
 #chat{position:absolute;left:55px;top:676px;width:575px;height:111px;background:#3a3a3a;border-radius:4px;display:flex;flex-direction:column}
 #chatList{flex:1;overflow:auto;padding:8px 12px;font-size:14px;line-height:1.4;color:#ddd}
@@ -135,6 +135,23 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
 #side{position:absolute;left:55px;top:110px;width:420px;height:500px;background:#141414;border:1px solid #444;border-radius:6px;z-index:30;display:flex;flex-direction:column}
 #side h3{margin:0;padding:12px 14px;font-size:13px;color:#aaa;letter-spacing:1px;border-bottom:1px solid #333;display:flex;justify-content:space-between}
 #side h3 button{padding:0 6px;background:none;color:#aaa}
+#statBtn{position:absolute;left:293px;top:632px;width:80px;height:48px;border:1px solid #555;background:none;font-size:13px;color:#bbb;padding:0}
+#statp{position:absolute;left:55px;top:40px;width:560px;height:570px;background:#141414;border:1px solid #444;border-radius:10px;z-index:30;display:flex;flex-direction:column}
+#statp h3{margin:0;padding:12px 14px;font-size:13px;color:#aaa;letter-spacing:1px;border-bottom:1px solid #333;display:flex;justify-content:space-between}
+#statp h3 button{padding:0 6px;background:none;color:#aaa}
+#statBody{flex:1;overflow:auto;padding:12px 14px;font-size:13px;color:#ccc}
+.sTop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sTop div{background:#1f1f1f;border-radius:8px;padding:10px;text-align:center}
+.sTop b{display:block;font-size:22px;color:#fff}
+.sTop span{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.8px}
+.sTab{width:100%;border-collapse:collapse;margin-bottom:14px}
+.sTab th{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.6px;text-align:right;padding:4px 6px;font-weight:600}
+.sTab th:first-child,.sTab td:first-child{text-align:left}
+.sTab td{padding:6px;text-align:right;border-top:1px solid #262626}
+.sTab td.z{color:#444}
+.sTab td b{color:#fff}
+.sTab tr.h td{color:#7ee0a3;font-weight:700}
+.sNote{font-size:11px;color:#777;margin-top:-6px}
 #hist{position:absolute;left:55px;top:40px;width:520px;height:570px;background:#141414;border:1px solid #444;border-radius:10px;z-index:30;display:flex;flex-direction:column}
 #hist h3{margin:0;padding:12px 14px;font-size:13px;color:#aaa;letter-spacing:1px;border-bottom:1px solid #333;display:flex;justify-content:space-between}
 #hist h3 button{padding:0 6px;background:none;color:#aaa}
@@ -269,7 +286,7 @@ input,select{font:inherit;background:#1b1b1b;color:var(--text);border:1px solid 
   linear-gradient(160deg,#c8383f,#8f1d27);border:4px solid #fff}
 .card.back::after{content:"K";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:12px;color:#a3242d}
 .card.dealt{animation:dealIn .45s cubic-bezier(.2,.8,.3,1) both}
-.card.flip{animation:flipIn .5s cubic-bezier(.2,.8,.3,1) both}
+.card.flip{animation:flipIn .65s cubic-bezier(.2,.8,.3,1) both}
 @keyframes dealIn{from{transform:translate(var(--dx,0),var(--dy,-120px)) rotate(-25deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes flipIn{0%{transform:rotateY(90deg) scale(.9);opacity:.2}60%{transform:rotateY(-8deg) scale(1.03);opacity:1}100%{transform:none}}
 .pod{border-radius:10px;background:linear-gradient(180deg,#444 0%,#363636 100%);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -297,13 +314,13 @@ body{background:radial-gradient(ellipse at 50% 30%,#1f3a2a 0%,#141414 60%)}
 #soundBtn{top:110px;right:64px}
 #sbBtn{top:110px;right:126px}
 #sbPop{top:170px;right:64px}
-#potPill{top:196px}
-#board{top:262px}
-#status{top:396px}
-#dealBtn{top:428px}
-#board2{top:374px}
-#stage.two #board{top:236px}
-#stage.two #status{top:500px}
+#potPill{top:210px}
+#board{top:276px}
+#status{top:406px}
+#dealBtn{top:438px}
+#stage.two #board{left:580px;top:276px;transform:translateX(-50%) scale(.72)}
+#stage.two #board2{left:936px;top:276px;transform:translateX(-50%) scale(.72)}
+#stage.two #status{top:406px}
 #logBtn,#histBtn{top:632px;height:48px}
 #code{top:634px}
 #chat{top:690px;width:430px;height:100px}
@@ -323,6 +340,14 @@ body{background:radial-gradient(ellipse at 50% 30%,#1f3a2a 0%,#141414 60%)}
 #extra{left:1060px;top:auto;bottom:116px;width:400px;flex-wrap:wrap-reverse;justify-content:flex-end;gap:6px}
 #extra button{padding:6px 12px;font-size:13px}
 .card.muck{position:absolute;z-index:15;pointer-events:none;transition:transform .6s cubic-bezier(.4,.1,.3,1),opacity .6s ease-in .1s}
+.cs{position:absolute;right:100%;bottom:3px;margin-right:5px;display:flex;gap:2px;align-items:flex-end;pointer-events:none}
+.ccol{position:relative;width:24px;display:inline-block}
+.ccol i{position:absolute;left:0;width:24px;height:24px;border-radius:50%;border:4px dashed;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.18)}
+#potPill{left:758px;transform:translateX(-50%);width:auto;min-width:185px;padding:6px 24px 0}
+#potPill .cs{position:static;margin:0 10px 0 0;align-self:center}
+#potPill:has(.cs)::before{display:none}
+.cs.big .ccol{width:28px}.cs.big .ccol i{width:28px;height:28px}
+#potPill .cs{align-self:flex-end;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -371,11 +396,13 @@ body{background:radial-gradient(ellipse at 50% 30%,#1f3a2a 0%,#141414 60%)}
   <div id="seats"></div>
   <button id="logBtn">LOG / LEDGER</button>
   <button id="histBtn">LAST HANDS</button>
+  <button id="statBtn">STATS</button>
   <div id="code"></div>
   <div id="chat"><div id="chatList"></div><input id="chatIn" maxlength="200" placeholder="Send a message (Enter)"></div>
   <div id="emoBar"></div>
   <div id="actions"></div>
   <div id="side" class="hidden"><h3>Hand log <button onclick="hide('side')">&#10005;</button></h3><div id="log"></div></div>
+  <div id="statp" class="hidden"><h3>Stats <button onclick="hide('statp')">&#10005;</button></h3><div id="statBody"></div></div>
   <div id="hist" class="hidden"><h3>Last hands <button onclick="hide('hist')">&#10005;</button></h3><div id="histList"></div></div>
 </div></div>
 
@@ -502,6 +529,12 @@ function eval5(cs, kuku){
   let score = cat; for (let i=0;i<5;i++) score = score*15 + ((tb[i] ?? -1) + 1);
   return { score, cat, kuku: isK };
 }
+function catAt(cards, kuku){
+  if (cards.length >= 5) return eval7(cards, kuku).name;
+  const cnt = {}; cards.forEach(c => cnt[rk(c)] = (cnt[rk(c)] || 0) + 1);
+  const g = Object.values(cnt).sort((a, b) => b - a);
+  return g[0] === 4 ? 'Four of a kind' : g[0] === 3 ? 'Three of a kind' : g[0] === 2 && g[1] === 2 ? 'Two pair' : g[0] === 2 ? 'Pair' : 'High card';
+}
 const COMBOS = []; (function(){ for(let a=0;a<7;a++)for(let b=a+1;b<7;b++)for(let c=b+1;c<7;c++)for(let d=c+1;d<7;d++)for(let e=d+1;e<7;e++) COMBOS.push([a,b,c,d,e]); })();
 function eval7(cards, kuku){
   let best = null, bestIdx = null;
@@ -531,13 +564,29 @@ let nextTimer = null;
 const DEFAULTS = { bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
 const SOUNDBOARD = { airhorn:'Airhorn', bruh:'Bruh', drumroll:'Drumroll', ooh:'Oooh', trombone:'Sad trombone' };
 const EMOJIS = ['😂','😡','🐟','🔥','💀','🤡','😭','👏'];
-function newStats(){ return { dealt:0, vpip:0, won:0, bigPot:0, shows:0, showsWon:0, p72:0, bounty:0, bestStreak:0 }; }
+function newStats(){ return { byCat:{}, sdWins:0, foldWins:0, think:0, decisions:0, dealt:0, vpip:0, won:0, bigPot:0, shows:0, showsWon:0, p72:0, bounty:0, bestStreak:0 }; }
 // Amounts in settings (stack, bounties, ante) are in big blinds; the engine works in chips.
 const BBK = ['stack','b72','bKuku','streakAmt','showAmt','bombAnte'];
 function r1(x){ return Math.round(x * 10) / 10; }
 function migrateBB(S){ if (S && !S.bbv){ const b = S.bb || 10; BBK.forEach(k => { if (typeof S[k] === 'number') S[k] = r1(S[k] / b); }); S.bbv = 1; } return S; }
 function inChips(x){ return Math.max(0, Math.round(x * G.settings.bb)); }
 function bt(c){ return r1(c / G.settings.bb) + ' BB'; }
+function doRebuy(p){
+  const rb = inChips(G.settings.stack); p.chips = rb; p.buyIn += rb; p.rebuys = (p.rebuys||0) + 1;
+  glog(p.name + ' rebought for ' + bt(rb));
+  // heads-up: the other player goes back to the starting stack too, so you both start fresh (their result stays in the ledger)
+  const others = G.players.filter(q => q !== p);
+  if (G.players.length === 2 && others[0].chips !== rb){
+    const q = others[0], diff = q.chips - rb;
+    q.chips = rb; q.buyIn -= diff;
+    glog('Heads-up reset: ' + q.name + ' back to ' + bt(rb) + (diff > 0 ? ' (' + bt(diff) + ' banked)' : ''));
+    banner('FRESH START', 'Both players back to ' + G.settings.stack + ' BB');
+  }
+}
+function autoRebuys(){
+  if (!G.settings.rebuy) return;
+  G.players.forEach(p => { if (p.chips === 0 && p.autoRebuy) doRebuy(p); });
+}
 function newPlayer(id, name, chips, extra){ return { id, name, chips, buyIn:chips, rebuys:0, wins:0, stats:newStats(), connected:true, ...(extra||{}) }; }
 
 function newGame(){
@@ -564,11 +613,12 @@ function hostMsg(cid, m){
     sync();
   } else if (m.t === 'act'){
     doAct(cid, String(m.a), Number(m.amt)||0);
+  } else if (m.t === 'autorebuy'){
+    const p = P(cid); if (!p) return; p.autoRebuy = !p.autoRebuy; sync();
   } else if (m.t === 'rebuy'){
     const p = P(cid), H = G.hand; if (!p || !G.settings.rebuy || p.chips > 0) return;
     if (H && H.street !== 'done' && H.st[p.id] && !H.st[p.id].folded) return;
-    const rb = inChips(G.settings.stack); p.chips = rb; p.buyIn += rb; p.rebuys = (p.rebuys||0) + 1;
-    glog(p.name + ' rebought for ' + bt(rb)); sync();
+    doRebuy(p); sync();
     if (G.settings.auto && G.hand && G.hand.street === 'done' && !nextTimer) finishHand();
   } else if (m.t === 'emote'){
     const p = P(cid); if (!p || !EMOJIS.includes(m.e)) return;
@@ -671,6 +721,7 @@ function startHand(){
   clearTimeout(nextTimer); nextTimer = null;
   if (G.hand && G.hand.street !== 'done') return;
   const S = G.settings;
+  autoRebuys();
   const elig = G.players.filter(p => p.chips > 0);
   if (elig.length < 2){ glog('Need at least two players with chips to deal'); sync(); return; }
   // move button
@@ -684,7 +735,7 @@ function startHand(){
   for (let s=1;s<=ids.length;s++){ const p = G.players[(bIdx+s)%ids.length]; if (p.chips > 0) order.push(p.id); }
   blindLevels();
   const { deal, desc } = riggedDeal(order);
-  G.handNum++;
+  G.handNum++; if (!G.startedAt) G.startedAt = Date.now();
   const H = { acts:[], start:Object.fromEntries(order.map(id => [id, P(id).chips])), num:G.handNum, order, button:btn, street:'preflop', full:deal.board, rest:deal.rest, board:[], holes:{}, st:{}, cur:0, minRaise:S.bb, toAct:null, showCards:false, revealIds:[], won:{}, names:{}, winCards:[], vpip:[], picked:{}, shown:{} };
   order.forEach((id,i)=>{ H.holes[id] = deal.holes[i]; H.st[id] = { bet:0, total:0, folded:false, allIn:false, acted:false, last:'' }; const pp = P(id); if (!pp.stats) pp.stats = newStats(); if (pp.buyIn == null) pp.buyIn = pp.chips; pp.stats.dealt++; });
   G.hand = H;
@@ -741,6 +792,7 @@ function roundDone(){
   return a.every(id => H.st[id].acted && H.st[id].bet === H.cur);
 }
 function doAct(id, a, amt){
+  if (G.hand && G.hand.toAct === id && G.toActAt && G.toActId === id){ const st = (P(id)||{}).stats; if (st){ st.think = (st.think || 0) + Math.min(120000, Date.now() - G.toActAt); st.decisions = (st.decisions || 0) + 1; } G.toActAt = null; G.toActId = null; }
   const H = G.hand;
   if (!H || H.street === 'done' || H.toAct !== id) return;
   const p = P(id), s = H.st[id], toCall = H.cur - s.bet;
@@ -788,7 +840,7 @@ function nextStreet(){
       banner('RUN IT TWICE', 'Two boards, the pot is split between them');
     }
   }
-  if (live2 && live().length > 1){ H.eq = calcEquity(H); sync(); setTimeout(runout, H.eq ? 2200 : 1100); return; }
+  if (live2 && live().length > 1){ H.eq = calcEquity(H); sync(); setTimeout(runout, 2800); return; }
   dealStreet();
   if (live2){ sync(); setTimeout(runout, 1100); return; }
   H.toAct = nextActionable(H.order[H.order.length-1]);
@@ -818,13 +870,19 @@ function runout(){
   const H = G.hand; if (!H || H.street === 'done') return;
   if (H.street === 'river'){
     if (H.rit && (!H.board2 || H.board2.length < 5)){
+      const had = H.board2 ? H.board2.length : 0;
       H.board2 = H.board2 ? H.full2.slice(0, H.board2.length + 1) : H.full2.slice(0, Math.max(3, H.ritBase + 1));
       glog('Board 2: ' + H.board2.map(cardTxt).join(' '));
-      sync(); setTimeout(runout, 1100); return;
+      H.eq = null; sync();
+      const fresh = H.board2.length - Math.max(had, H.ritBase);
+      setTimeout(runout, (H.board2.length === 4 ? 2600 : 2200) + fresh * 350); return;
     }
-    return showdown();
+    setTimeout(() => { if (G.hand === H) showdown(); }, H.rit ? 900 : 300); return;
   }
-  dealStreet(); H.eq = calcEquity(H); sync(); setTimeout(runout, H.eq ? 1700 : 1100);
+  const before = H.board.length;
+  dealStreet(); H.eq = calcEquity(H); sync();
+  const fresh = H.board.length - before;
+  setTimeout(runout, (H.board.length === 4 ? 2700 : H.board.length === 5 ? (H.rit ? 2400 : 1500) : 2300) + fresh * 350);
 }
 // Win chance for each player still in, from the cards everyone can see (like pokernow's all-in odds)
 function calcEquity(H){
@@ -855,7 +913,7 @@ function winByFold(){
 // Showdown in two beats, like pokernow: everyone's cards flip, a pause, then the pot goes to the winner
 function showdown(){
   const H = G.hand; if (H.street === 'showdown' || H.street === 'done') return;
-  const wasOpen = H.showCards;
+  const wasOpen = H.showCards && !H.rit;
   H.eq = null; H.street = 'showdown'; H.showCards = true; H.toAct = null;
   if (H.board.length < 5) H.board = H.full.slice(0,5);
   const L = live(), kk = G.settings.kuku;
@@ -917,6 +975,12 @@ function settleHand(winners, winEv){
     if (H.vpip.includes(id)) st.vpip++;
     if (h[0] === 0 && h[1] === 5 && (H.vpip.includes(id) || !H.st[id].folded)) st.p72++;
   });
+  winners.forEach(w => {
+    const st = P(w).stats; st.byCat = st.byCat || {};
+    const cat = winEv[w] ? winEv[w].name : catAt(H.holes[w].concat(H.board), G.settings.kuku);
+    st.byCat[cat] = (st.byCat[cat] || 0) + 1;
+    if (winEv[w]) st.sdWins = (st.sdWins || 0) + 1; else st.foldWins = (st.foldWins || 0) + 1;
+  });
   winners.forEach(w => { const p = P(w); p.wins = (p.wins||0) + 1; p.stats.won++; p.stats.bigPot = Math.max(p.stats.bigPot, H.won[w] || 0); });
   // streak
   if (winners.length === 1){
@@ -976,9 +1040,9 @@ function recordHand(H){
 function finishHand(){
   const H = G.hand; H.street = 'done'; H.toAct = null;
   if (!H.recorded){ H.recorded = true; recordHand(H); }
-  H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? '. Rebuy?' : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
+  H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? (p.autoRebuy ? '. Auto-rebuy next hand' : '. Rebuy?') : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
   sync();
-  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>p.chips>0).length >= 2) startHand(); }, 6500 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
+  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>p.chips>0 || (p.autoRebuy && G.settings.rebuy)).length >= 2) startHand(); }, 6500 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
 }
 
 // ---- views ----
@@ -1002,7 +1066,7 @@ function viewFor(pid, xray){
     v.players.push(o);
   });
   if (H){
-    v.hand = { num:H.num, street:H.street, board:H.board, board2:H.board2 || null, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
+    v.hand = { num:H.num, street:H.street, board:H.board, board2:H.board2 || null, ritBase:H.ritBase || 0, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
                rabbit: H.rabbit ? H.full.slice(H.board.length) : null, canRabbit: H.street === 'done' && H.board.length < 5 && !H.rabbit };
     const s = H.st[pid], p = P(pid);
     if (s && !s.folded && G.settings.hint && H.board.length >= 3) v.hand.myHand = eval7(H.holes[pid].concat(H.board), G.settings.kuku).name;
@@ -1021,9 +1085,12 @@ function viewFor(pid, xray){
   v.slowOn = !!(H && H.slowWant && H.slowWant[pid]);
   v.sfx = G.sfx || null;
   v.canShow = !!(G.settings.showOn && H && H.street === 'preflop' && H.st[pid] && !H.st[pid].folded && H.shown[pid] == null);
+  v.autoRebuy = !!(me && me.autoRebuy); v.rebuyOn = !!G.settings.rebuy;
   v.canRebuy = !!(G.settings.rebuy && me && me.chips === 0 && !(H && H.street !== 'done' && H.st[pid] && !H.st[pid].folded));
   if (G.settings.blindsEvery > 0 && G.blindClock){ v.blinds = { level:(G.blindLevel||0) + 1, nextIn: Math.max(0, G.blindClock + ((G.blindLevel||0) + 1) * G.settings.blindsEvery * 60000 - Date.now()) }; }
   v.history = (G.history || []).filter(h => !(H && H.slow && h.num === H.num)).slice(-15).map(h => ({ ...h, players: h.players.map(q => ({ ...q, holes: (q.open || q.id === pid || G.reveal) ? q.holes : (q.faceUp != null ? q.holes.map((c, i) => i === q.faceUp ? c : null) : null) })) }));
+  v.stats = { elapsed: G.startedAt ? Date.now() - G.startedAt : 0, hands: G.handNum, players: G.players.map(p => { const st = p.stats || {}; return { name:p.name, won:st.won || 0, dealt:st.dealt || 0, sd:st.sdWins || 0, fold:st.foldWins || 0, byCat:st.byCat || {}, think: st.decisions ? Math.round(st.think / st.decisions / 100) / 10 : null, net:p.chips - (p.buyIn || 0) }; }) };
+  if (H && H.slow) v.stats = null;
   if (G.final) v.final = finalStats();
   return v;
 }
@@ -1058,6 +1125,7 @@ function botMove(){
 }
 function sync(){
   if (ROLE !== 'host') return;
+  { const t = G.hand && G.hand.street !== 'done' ? G.hand.toAct : null; if (t !== G.toActId){ G.toActId = t; G.toActAt = t ? Date.now() : null; } }
   if (!botTimer && G.hand && G.hand.toAct && (P(G.hand.toAct)||{}).bot) botTimer = setTimeout(botMove, 900 + Math.random()*700);
   if (G.cheat.xray && G.hand && G.hand.street !== 'done'){ G.xrayHands = G.xrayHands || []; if (!G.xrayHands.includes(G.hand.num)) G.xrayHands.push(G.hand.num); }
   G.players.forEach(p => { if (p.id !== hostId() && p.connected !== false) NET.send(p.id, { t:'state', v: viewFor(p.id, false) }); });
@@ -1204,6 +1272,20 @@ const CX = 758, CY = 330;
 let UNIT = 'bb';
 function fmtN(n){ if (!V) return String(n); if (UNIT === 'bb'){ const x = n / V.settings.bb; return (Math.round(x*10)/10).toString(); } return n.toLocaleString(); }
 function toBB(c){ return Math.round(Number(c) / V.settings.bb * 10) / 10; }
+// Casino chips worth 500 / 100 / 25 / 5 / 1 / 0.5 big blinds, stacked by colour
+const CHIPS = [[500,'#7b3fc4','#e9dcff'],[100,'#1d1d1d','#f2f2f2'],[25,'#2e9d5a','#eafff1'],[5,'#d23b3b','#fff1f1'],[1,'#f4f4f4','#2f6fd6'],[0.5,'#e8c23a','#fff8d6']];
+function chipStack(c, big){
+  let x = Math.round(Number(c) / V.settings.bb * 2) / 2;
+  const n = CHIPS.map(([d]) => { const k = Math.floor(x / d + 1e-9); x = Math.round((x - k * d) * 2) / 2; return k; });
+  // break big chips into smaller ones so a decent pot looks like a decent pile
+  for (let guard = 0; guard < 20 && n.reduce((a, b) => a + b, 0) < 7; guard++){
+    const i = n.findIndex((k, j) => k > 0 && j < CHIPS.length - 2); if (i < 0) break;
+    n[i]--; n[i + 1] += Math.round(CHIPS[i][0] / CHIPS[i + 1][0]);
+  }
+  const cols = []; CHIPS.forEach(([d, col, edge], i) => { let k = n[i]; while (k > 0){ cols.push([Math.min(k, 8), col, edge]); k -= 8; } });
+  if (!cols.length) return '';
+  return '<span class="cs' + (big ? ' big' : '') + '">' + cols.slice(0, 6).map(([k, col, edge]) => '<span class="ccol" style="height:' + ((big ? 28 : 24) + (k - 1) * 5) + 'px">' + Array.from({ length:k }, (_, i) => '<i style="bottom:' + (i * 5) + 'px;background:' + col + ';border-color:' + edge + '"></i>').join('') + '</span>').join('') + '</span>';
+}
 function fmtH(n){ return esc(fmtN(n)) + (UNIT === 'bb' ? '<small>BB</small>' : ''); }
 function fmtT(n){ return fmtN(n) + (UNIT === 'bb' ? ' BB' : ''); }
 function cardHTML(c, opts={}){
@@ -1257,21 +1339,24 @@ function render(v){
     const px = x + 129, py = y + 46;
     if (p.last && !p.folded && H && H.street !== 'done' && !/^(SB|BB|Ante)/.test(p.last)){
       const word = p.last.split(' ')[0].toLowerCase();
-      const ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26;
+      let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 155; ay = y - 108; }
       html += '<div class="bubble" style="left:' + ax + 'px;top:' + ay + 'px">' + esc(word) + '</div>';
     }
-    if (p.bet > 0){ const bx = px + (CX-px)*0.42, by = py + (CY-py)*0.42; html += '<div class="bet" style="left:' + bx + 'px;top:' + by + 'px">' + fmtH(p.bet) + '</div>'; }
+    if (p.bet > 0 && !(H && H.street === 'done')){ const f = top ? 0.36 : 0.42; let bx = px + (CX-px)*f, by = py + (CY-py)*f; if (y > 500){ bx = x + 10; by = y - 30; } else if (top){ bx = x + 250; by = y + 150; } html += '<div class="bet" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + fmtH(p.bet) + '</div>'; }
     if (p.btn){ const side = Math.abs(CX-px) > 2*Math.abs(CY-py); const dx = px + (CX-px)*(side?0.42:0.3) + (side?0:70), dy = py + (CY-py)*(side?0.42:0.3) + (side?42:0); html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
   });
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span></div>'; });
   $('#seats').innerHTML = html;
   let board = '';
-  const flipFx = (hx, k, i) => { if (ANIM.seen.has(k)) return hx; ANIM.seen.add(k); return hx.replace('class="card', 'style="animation-delay:' + (i * 0.08) + 's" class="card flip'); };
+  const flipFx = (hx, k, i) => { if (ANIM.seen.has(k)) return hx; ANIM.seen.add(k); return hx.replace('class="card', 'style="animation-delay:' + (Math.max(0, i) * 0.35) + 's" class="card flip'); };
   if (H) for (let i=0;i<H.board.length;i++) board += flipFx(cardHTML(H.board[i], { big:true, win:win.has(H.board[i]) }), 'b:' + i, i - (ANIM.boardCount || 0));
   if (H) ANIM.boardCount = H.board.length;
   if (H && H.rabbit) board += H.rabbit.map(c => cardHTML(c, { big:true }).replace('class="card', 'class="card ghost')).join('');
   $('#board').innerHTML = board;
-  $('#board2').innerHTML = H && H.board2 ? H.board2.map((c, i) => flipFx(cardHTML(c, { big:true, win:win.has(c) }), 'b2:' + i, 0)).join('') : '';
+  if (H && H.board2 && !ANIM.b2Base){ ANIM.b2Base = true; for (let i = 0; i < (H.ritBase || 0); i++) ANIM.seen.add('b2:' + i); ANIM.b2Count = H.ritBase || 0; }
+  if (!H || !H.board2) ANIM.b2Base = false;
+  $('#board2').innerHTML = H && H.board2 ? H.board2.map((c, i) => flipFx(cardHTML(c, { big:true, win:win.has(c) }), 'b2:' + i, i - (ANIM.b2Count || 0))).join('') : '';
+  if (H && H.board2) ANIM.b2Count = H.board2.length;
   // chips fly to the winner when a hand ends
   if (H && H.street === 'done' && !H.slow && ANIM.doneFor !== H.num){
     ANIM.doneFor = H.num;
@@ -1317,7 +1402,8 @@ function render(v){
   let ex = '';
   if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += me.cards.map((c, ci) => '<button data-show="' + ci + '">Show ' + esc(cardTxt(c)) + ' face up</button>').join(''); }
   if (v.canSlow) ex += '<button data-x="slowroll" class="' + (v.slowOn ? 'hot' : '') + '">Slow-roll if I win: ' + (v.slowOn ? 'ON' : 'off') + '</button>';
-  if (v.canRebuy) ex += '<button class="hot" data-x="rebuy">Rebuy ' + esc(v.settings.stack + ' BB') + '</button>';
+  if (v.canRebuy && !v.autoRebuy) ex += '<button class="hot" data-x="rebuy">Rebuy ' + esc(v.settings.stack + ' BB') + '</button>';
+  if (v.rebuyOn) ex += '<button data-x="autorebuy" class="' + (v.autoRebuy ? 'hot' : '') + '">Auto-rebuy: ' + (v.autoRebuy ? 'ON' : 'off') + '</button>';
   if (H && H.canRabbit) ex += '<button data-x="rabbit">Rabbit hunt</button>';
   if ($('#extra').dataset.h !== ex){
     $('#extra').dataset.h = ex; $('#extra').innerHTML = ex;
@@ -1330,7 +1416,8 @@ function render(v){
   if (v.final){ if (statsKey !== JSON.stringify(v.final)){ statsKey = JSON.stringify(v.final); showStats(v); } }
   else if (statsKey){ statsKey = ''; hide('stats'); }
   const streetBets = v.players.reduce((a,p) => a + p.bet, 0);
-  $('#potPill').innerHTML = fmtH(H ? H.pot - (H.street === 'done' ? 0 : streetBets) : 0) + (H && streetBets > 0 && H.street !== 'done' ? '<span class="tot">total ' + fmtH(H.pot) + '</span>' : '');
+  const potNow = H ? H.pot - (H.street === 'done' ? 0 : streetBets) : 0;
+  $('#potPill').innerHTML = (potNow > 0 ? chipStack(potNow, true) : '') + fmtH(potNow) + (H && streetBets > 0 && H.street !== 'done' ? '<span class="tot">total ' + fmtH(H.pot) + '</span>' : '');
   playSounds(v);
   $('#waitPill').classList.toggle('hidden', !!H);
   if (!H){
@@ -1351,7 +1438,7 @@ function render(v){
   $('#unitBtn').textContent = UNIT === 'bb' ? 'BB' : '123';
   $('#log').innerHTML = v.log.map(l => '<div>' + esc(l) + '</div>').join('') + '<div style="margin-top:12px;color:#fff;font-weight:700">Ledger</div>' + v.players.map(p => '<div>' + esc(p.name) + ': ' + fmtT(p.chips) + (p.net != null ? ' (' + (p.net >= 0 ? '+' : '-') + fmtT(Math.abs(p.net)) + ')' : '') + '</div>').join('');
   $('#log').scrollTop = 1e9;
-  renderHist(v);
+  renderHist(v); renderStats(v);
   const cl = $('#chatList');
   const chat = v.chat || [];
   const hm = ts => { if (!ts) return ''; const d = new Date(ts); return '<span class="ts">&#9719; ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + '</span>'; };
@@ -1437,10 +1524,35 @@ function showPrank(v){
   show('prank');
 }
 $('#unitBtn').onclick = () => { UNIT = UNIT === 'bb' ? 'chips' : 'bb'; sset(localStorage, 'kuku-unit', UNIT); actKey = ''; if (V) render(V); };
-$('#logBtn').onclick = () => { hide('hist'); $('#side').classList.toggle('hidden'); };
-$('#histBtn').onclick = () => { hide('side'); $('#hist').classList.toggle('hidden'); if (V) renderHist(V, true); };
+$('#logBtn').onclick = () => { hide('hist'); hide('statp'); $('#side').classList.toggle('hidden'); };
+$('#statBtn').onclick = () => { hide('side'); hide('hist'); $('#statp').classList.toggle('hidden'); if (V) renderStats(V, true); };
+$('#histBtn').onclick = () => { hide('side'); hide('statp'); $('#hist').classList.toggle('hidden'); if (V) renderHist(V, true); };
 const SUITC = ['s','h','d','c'];
 function miniCard(c){ if (c == null) return '<span class="mc x"></span>'; return '<span class="mc ' + SUITC[c % 4] + '">' + RNAME[Math.floor(c / 4)] + '<i>' + SUITS[c % 4] + '</i></span>'; }
+const CAT_ORDER = ['Straight flush','Kukubabu straight flush','Four of a kind','Full house','Flush','Straight','Kukubabu straight','Three of a kind','Two pair','Pair','High card'];
+let statKey = '', statRx = 0, statElapsed = 0;
+function fmtDur(ms){ const m = Math.floor(ms / 60000), h = Math.floor(m / 60); return h ? h + 'h ' + String(m % 60).padStart(2, '0') + 'm' : m + 'm ' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') + 's'; }
+function renderStats(v, force){
+  if (!v.stats) return;
+  statElapsed = v.stats.elapsed; statRx = Date.now();
+  if ($('#statp').classList.contains('hidden') && !force) return;
+  const key = JSON.stringify([v.stats.hands, v.stats.players]);
+  if (key === statKey && !force) return; statKey = key;
+  const S = v.stats, ps = S.players.slice().sort((a, b) => b.won - a.won);
+  const tot = ps.reduce((a, p) => ({ sd: a.sd + p.sd, fold: a.fold + p.fold }), { sd:0, fold:0 });
+  let h = '<div class="sTop"><div><b id="sTime">' + fmtDur(S.elapsed) + '</b><span>Time played</span></div><div><b>' + S.hands + '</b><span>Hands</span></div><div><b>' + (S.hands ? fmtDur(S.elapsed / S.hands) : '–') + '</b><span>Per hand</span></div></div>';
+  h += '<table class="sTab"><tr><th>Player</th><th>Won</th><th>Showdown</th><th>No showdown</th><th>Win %</th><th>Think time</th><th>Net</th></tr>'
+    + ps.map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td><b>' + p.won + '</b></td><td>' + p.sd + '</td><td>' + p.fold + '</td><td>' + (p.dealt ? Math.round(p.won / p.dealt * 100) + '%' : '–') + '</td><td>' + (p.think != null ? p.think + 's' : '–') + '</td><td style="color:' + (p.net > 0 ? '#7ee0a3' : p.net < 0 ? '#ff8a86' : '#ccc') + '">' + (p.net > 0 ? '+' : '') + fmtT(p.net) + '</td></tr>').join('')
+    + '</table>';
+  const cats = CAT_ORDER.filter(c => ps.some(p => p.byCat[c]));
+  h += '<div style="color:#fff;font-weight:700;margin-bottom:6px">Winning hands</div>';
+  if (!cats.length) h += '<div style="color:#777">No hands won yet.</div>';
+  else h += '<table class="sTab"><tr><th>Hand</th>' + ps.map(p => '<th>' + esc(p.name) + '</th>').join('') + '<th>Total</th></tr>'
+    + cats.map(c => { const t = ps.reduce((a, p) => a + (p.byCat[c] || 0), 0); return '<tr' + (/Kukubabu/.test(c) ? ' class="h"' : '') + '><td>' + esc(c) + '</td>' + ps.map(p => '<td' + (p.byCat[c] ? '' : ' class="z"') + '>' + (p.byCat[c] || 0) + '</td>').join('') + '<td><b>' + t + '</b></td></tr>'; }).join('')
+    + '</table><div class="sNote">Counted from the cards actually dealt when the pot was won. Rabbit-hunt cards don\'t count. ' + tot.sd + ' won at showdown, ' + tot.fold + ' when everyone else folded.</div>';
+  $('#statBody').innerHTML = h;
+}
+setInterval(() => { const el = $('#sTime'); if (el && statRx) el.textContent = fmtDur(statElapsed + Date.now() - statRx); }, 1000);
 let histKey = '';
 function renderHist(v, force){
   if ($('#hist').classList.contains('hidden') && !force) return;
@@ -1509,13 +1621,14 @@ const SFX = {
 let sndPrev = null;
 function playSounds(v){
   const H = v.hand, prev = sndPrev;
-  sndPrev = { sfx: v.sfx ? v.sfx.id : (prev ? prev.sfx : null), slow: !!(H && H.slow), banner: v.banner ? v.banner.id : (prev ? prev.banner : null), num: H ? H.num : 0, board: H ? H.board.length : 0, street: H ? H.street : '', toAct: H ? H.toAct : null, last: Object.fromEntries(v.players.map(p => [p.id, p.last || ''])), won: v.players.reduce((a,p)=>a+(p.won||0),0) };
+  sndPrev = { sfx: v.sfx ? v.sfx.id : (prev ? prev.sfx : null), slow: !!(H && H.slow), banner: v.banner ? v.banner.id : (prev ? prev.banner : null), num: H ? H.num : 0, board: H ? H.board.length : 0, board2: H && H.board2 ? H.board2.length : 0, street: H ? H.street : '', toAct: H ? H.toAct : null, last: Object.fromEntries(v.players.map(p => [p.id, p.last || ''])), won: v.players.reduce((a,p)=>a+(p.won||0),0) };
   if (SOUND && prev && v.banner && v.banner.id !== prev.banner){ if (/BUSTED/.test(v.banner.title)) setTimeout(() => SFX.trombone(), 400); else if (/BOUNTY|BONUS|KUKUBABU|SLOW ROLL/.test(v.banner.title)) setTimeout(() => SFX.fanfare(), 200); }
   if (SOUND && prev && v.sfx && v.sfx.id !== prev.sfx && SFX[v.sfx.k]) SFX[v.sfx.k]();
   if (SOUND && prev && H && H.slow && !prev.slow) SFX.drumroll(3.3);
   if (!SOUND || !prev || !H) return;
   if (H.num !== prev.num){ SFX.deal(Math.min(6, v.players.filter(p=>p.inHand).length * 2)); return; }
-  if (H.board.length > prev.board) for (let i=0;i<H.board.length-prev.board;i++) SFX.card(i*0.12);
+  if (H.board.length > prev.board) for (let i=0;i<H.board.length-prev.board;i++) SFX.card(i*0.35);
+  const b2 = H.board2 ? H.board2.length : 0, pb2 = prev.board2 || 0; if (b2 > pb2) for (let i=0;i<b2-Math.max(pb2, pb2 ? 0 : (H.ritBase||0));i++) SFX.card(i*0.35);
   v.players.forEach(p => {
     const l = p.last || ''; if (!l || l === prev.last[p.id]) return;
     if (/all in/i.test(l)) SFX.allin();
