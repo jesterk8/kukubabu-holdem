@@ -521,6 +521,55 @@ html.four .cs.k-bet .ccol,html.four .cs.k-pot .ccol{transform:scale(1.25);transf
 #pauseOv #pauseBy{font-size:18px;color:#ddd;margin:6px 0 14px}
 #pauseOv button{font-size:20px;padding:10px 34px}
 #stage.paused .timer{animation-play-state:paused !important}
+/* bigger cards */
+.card{width:84px;height:118px}
+.card.big{width:116px;height:163px}
+#board{top:258px}
+#status{top:440px;left:430px;width:360px}
+#dealBtn{top:478px;left:530px}
+#stage.two #status{top:440px}
+.slot.me .cards{left:6px !important;bottom:76px !important;top:auto !important;gap:6px;z-index:3}
+.slot.me .card{width:120px;height:168px}
+.slot.me .tower{left:270px}
+.slot.me .tleft{top:auto;bottom:30px}
+.slot.me .handNm{top:50%;left:100%;margin:0 0 0 12px;transform:translateY(-50%)}
+/* turn timer: one green bar, the time bank only starts once it runs out */
+.slot.toact .timer{background:linear-gradient(90deg,#4caf50,#8fd16a)}
+.slot.toact .timer.bank{background:linear-gradient(90deg,#e08a1e,#f2c14e)}
+.tleft.bk{color:#e08a1e !important;font-size:17px}
+.banklab{position:absolute;right:10px;bottom:9px;font-size:12px;font-weight:900;letter-spacing:1px;color:#f2c14e;background:rgba(0,0,0,.85);border:1px solid #e08a1e;border-radius:10px;padding:2px 10px;white-space:nowrap;z-index:6;animation:pop .3s both}
+/* action animations */
+.chipfx{position:absolute;z-index:31;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--c);border:4px dashed rgba(255,255,255,.85);box-sizing:border-box;box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.2);pointer-events:none;transition:transform .5s cubic-bezier(.3,.7,.25,1),opacity .25s}
+.actfx{position:absolute;z-index:32;pointer-events:none;transform:translate(-50%,-50%)}
+.actfx span{display:block;font-weight:900;font-size:30px;letter-spacing:3px;padding:6px 20px;border-radius:14px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7);background:rgba(0,0,0,.72);border:2px solid currentColor;white-space:nowrap;animation:actIn 1.4s cubic-bezier(.2,1.5,.4,1) both}
+.actfx.check span{color:#9fd3ff}.actfx.call span{color:#8fe388}.actfx.bet span,.actfx.raise span{color:#f2c14e}.actfx.fold span{color:#c9c9c9;font-size:24px;opacity:.85}
+.actfx.allin span{color:#ff5a4e;font-size:46px;letter-spacing:6px;background:radial-gradient(circle,rgba(120,10,10,.9),rgba(0,0,0,.85));box-shadow:0 0 40px rgba(255,90,78,.7);animation:allIn 2.2s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes actIn{0%{transform:scale(.3) translateY(10px);opacity:0}14%{transform:scale(1.12);opacity:1}24%{transform:scale(1)}75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes allIn{0%{transform:scale(2.6);opacity:0}12%{transform:scale(.92);opacity:1}20%{transform:scale(1.06)}28%,80%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+.ringfx{position:absolute;z-index:29;width:240px;height:84px;margin:-42px 0 0 -120px;border-radius:14px;border:3px solid #fff;pointer-events:none;opacity:0;animation:ringOut .8s ease-out both}
+.ringfx.check{border-color:#9fd3ff}.ringfx.call{border-color:#8fe388}.ringfx.bet,.ringfx.raise{border-color:#f2c14e;border-width:4px}.ringfx.allin{border-color:#ff5a4e;border-width:6px;animation-duration:1s}
+@keyframes ringOut{0%{transform:scale(.95);opacity:.95}100%{transform:scale(1.35,1.7);opacity:0}}
+#stage.shake #felt,#stage.shake #board{animation:tShake .5s ease-in-out}
+@keyframes tShake{20%{translate:-6px 2px}40%{translate:5px -3px}60%{translate:-4px 2px}80%{translate:3px -1px}}
+#potPill.potpulse{animation:potPulse .5s ease-out}
+@keyframes potPulse{40%{scale:1.14;box-shadow:0 0 26px rgba(233,196,106,.7)}}
+/* Kukubabou straight celebration */
+.kukufx{position:absolute;left:-700px;top:-500px;width:2912px;height:1801px;z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 46%,rgba(233,196,106,.32),rgba(0,0,0,.55) 60%);animation:kIn .3s both;transition:opacity .6s}
+.kukufx.quiet{background:radial-gradient(ellipse at 50% 46%,rgba(233,196,106,.18),rgba(0,0,0,.25) 55%)}
+.kukufx.out{opacity:0}
+.kfan{position:relative;width:0;height:150px;margin-bottom:96px}
+.kfan i{position:absolute;left:-40px;top:0;width:80px;height:112px;border-radius:9px;background:linear-gradient(165deg,#fffdf8,#f2e8cf);border:3px solid #e9c46a;box-shadow:0 8px 22px rgba(0,0,0,.6);font-style:normal;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:40px;color:#151515;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transform-origin:50% 260px;animation:kFan .7s cubic-bezier(.2,1.5,.4,1) both}
+.kfan i small{font-size:30px;color:#b0102b}
+.kfan i:nth-child(1) small,.kfan i:nth-child(5) small{color:#151515}
+@keyframes kFan{0%{transform:rotate(0) translateY(240px) scale(.4);opacity:0}100%{transform:rotate(var(--a));opacity:1}}
+.kword{display:flex;gap:2px}
+.kword b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:92px;line-height:1;color:transparent;background:linear-gradient(180deg,#fff6d6 0%,#f2d27a 40%,#a8801f 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 0 #3a2a08) drop-shadow(0 0 20px rgba(242,210,122,.6));animation:kLetter .55s cubic-bezier(.2,1.8,.4,1) both}
+.kukufx.quiet .kword b{font-size:62px}
+@keyframes kLetter{0%{transform:translateY(-120px) rotate(-30deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.ksub{margin-top:12px;font-size:26px;font-weight:900;letter-spacing:2px;color:#f6e6b4;background:rgba(0,0,0,.75);border:2px solid #e9c46a;border-radius:16px;padding:6px 22px;animation:pop .4s 1s both}
+.kconf{position:absolute;top:46%;width:12px;height:20px;border-radius:3px;animation:kConf 2.6s cubic-bezier(.15,.6,.4,1) both}
+@keyframes kConf{0%{transform:translate(0,0) rotate(0);opacity:1}55%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 760px)) rotate(var(--r));opacity:0}}
+@keyframes kIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -723,7 +772,7 @@ let actKey = '';
 let G = null;
 let nextTimer = null;
 const THEMES = { gold:'Black & gold', green:'Classic green', blue:'Royal blue', red:'Burgundy', purple:'Midnight purple' };
-const DEFAULTS = { turnTime:30, timeBank:60, theme:'gold', bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
+const DEFAULTS = { gap:12, turnTime:30, timeBank:60, theme:'gold', bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
 const SOUNDBOARD = { airhorn:'Airhorn', bruh:'Bruh', drumroll:'Drumroll', ooh:'Oooh', trombone:'Sad trombone' };
 const EMOJIS = ['😂','😡','🐟','🔥','💀','🤡','😭','👏'];
 function newStats(){ return { byCat:{}, sdWins:0, foldWins:0, think:0, decisions:0, dealt:0, vpip:0, won:0, bigPot:0, shows:0, showsWon:0, p72:0, bounty:0, bestStreak:0 }; }
@@ -1313,7 +1362,7 @@ function finishHand(){
   if (G.ownerBack){ setTimeout(handBack, 2500); }
   H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? (p.autoRebuy ? '. Auto-rebuy next hand' : '. Rebuy?') : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
   sync();
-  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>present(p) && (p.chips>0 || (p.autoRebuy && G.settings.rebuy))).length >= 2) startHand(); }, 6500 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
+  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>present(p) && (p.chips>0 || (p.autoRebuy && G.settings.rebuy))).length >= 2) startHand(); }, Math.max(3, +G.settings.gap || 12) * 1000 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
 }
 
 // ---- views ----
@@ -1340,7 +1389,7 @@ function viewFor(pid, see){
     v.hand = { num:H.num, street:H.street, board:H.board, board2:H.board2 || null, ritBase:H.ritBase || 0, clock: H.clock ? { id:H.clock.id, left: H.clock.left != null ? H.clock.left : Math.max(0, H.clock.end - Date.now()), total:H.clock.total, bank:H.clock.bank } : null, potChips:H.potChips || null, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
                rabbit: H.rabbit ? H.full.slice(H.board.length) : null, canRabbit: H.street === 'done' && H.board.length < 5 && !H.rabbit };
     const s = H.st[pid], p = P(pid);
-    if (s && !s.folded && G.settings.hint && H.board.length >= 3) v.hand.myHand = eval7(H.holes[pid].concat(H.board), G.settings.kuku).name;
+    if (s && !s.folded && H.board.length >= 3){ const nm = eval7(H.holes[pid].concat(H.board), G.settings.kuku).name; if (G.settings.hint) v.hand.myHand = nm; if (/Kukubabou/.test(nm)) v.hand.myKuku = nm; }
     if (s && H.toAct === pid){
       v.hand.my = { toCall: Math.min(H.cur - s.bet, p.chips), bet:s.bet, chips:p.chips, canRaise: !(s.acted && H.cur - s.bet > 0), minTo: Math.min(H.cur + H.minRaise, s.bet + p.chips), maxTo: s.bet + p.chips };
     }
@@ -1549,7 +1598,7 @@ function clientNet(code, onMsg, onStatus){
 function send(msg){ if (ROLE === 'host') hostMsg(hostId(), msg); else NET.send(msg); }
 
 // ---------- rendering ----------
-const SLOTS = [[798,551],[457,551],[158,444],[80,269],[158,94],[457,14],[798,14],[1097,94],[1190,269],[1111,444]];
+const SLOTS = [[798,585],[457,551],[158,444],[80,269],[158,94],[457,14],[798,14],[1097,94],[1190,269],[1111,444]];
 const CX = 758, CY = 330;
 let UNIT = 'bb';
 function fmtN(n){ if (!V) return String(n); if (UNIT === 'bb'){ const x = n / V.settings.bb; return (Math.round(x*10)/10).toString(); } return n.toLocaleString(); }
@@ -1587,6 +1636,72 @@ function stackCounts(c, bb){
   return n;
 }
 function chipStack(c, big){ return chipsHTML(chipCounts(c, V.settings.bb), big ? 'pot' : 'bet'); }
+const FX = { prev:null };
+function fxEl(cls, x, y, html){ const d = document.createElement('div'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; if (html) d.innerHTML = html; $('#emotes').appendChild(d); return d; }
+function flyChips(x1, y1, x2, y2, n, delay){
+  const cols = ['#e9e9e9','#d33b3b','#2f6fd6','#2f9b55','#e9c46a'];
+  for (let k = 0; k < n; k++) setTimeout(() => {
+    const d = fxEl('chipfx', x1 + (Math.random()*16-8), y1 + (Math.random()*10-5)); d.style.setProperty('--c', cols[k % cols.length]);
+    requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (x2 - x1) + 'px,' + (y2 - y1) + 'px) rotate(' + (200 + k*40) + 'deg)'; }));
+    setTimeout(() => { d.style.opacity = '0'; }, 520); setTimeout(() => d.remove(), 800);
+  }, delay + k * 65);
+}
+function actLabel(last, pos){
+  const l = last.toLowerCase(), all = /all in/.test(l);
+  const kind = all ? 'allin' : /^check/.test(l) ? 'check' : /^call/.test(l) ? 'call' : /^bet/.test(l) ? 'bet' : /^raise/.test(l) ? 'raise' : /^fold/.test(l) ? 'fold' : '';
+  if (!kind) return;
+  const word = { allin:'ALL IN', check:'CHECK', call:'CALL', bet:'BET', raise:'RAISE', fold:'FOLD' }[kind];
+  const y = pos.top ? pos.py + 4 : pos.py - 6;
+  const tag = fxEl('actfx ' + kind, pos.px, y, '<span>' + word + '</span>'); setTimeout(() => tag.remove(), all ? 2200 : 1400);
+  if (kind === 'fold') return;
+  const ring = fxEl('ringfx ' + kind, pos.px, pos.py); setTimeout(() => ring.remove(), 900);
+  if (kind === 'check'){ const r2 = fxEl('ringfx check', pos.px, pos.py); r2.style.animationDelay = '.18s'; setTimeout(() => r2.remove(), 1100); }
+  if (all){ const r3 = fxEl('ringfx allin', pos.px, pos.py); r3.style.animationDelay = '.25s'; setTimeout(() => r3.remove(), 1200); const st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); setTimeout(() => st.classList.remove('shake'), 600); }
+}
+function actionFx(v, pos){
+  const H = v.hand, prev = FX.prev;
+  const cur = { hand: H ? H.num : null, street: H ? H.street : null, p:{} };
+  v.players.forEach(p => { if (pos[p.id]) cur.p[p.id] = Object.assign({ bet:p.bet || 0, last:p.last || '', folded:!!p.folded }, pos[p.id]); });
+  FX.prev = cur;
+  if (!prev || !H || prev.hand !== cur.hand || document.hidden) return;
+  const same = prev.street === cur.street;
+  v.players.forEach(p => {
+    const a = prev.p[p.id], b = cur.p[p.id]; if (!a || !b) return;
+    if (same && H.street !== 'done' && b.bet > a.bet){
+      const bbs = (b.bet - a.bet) / v.settings.bb;
+      flyChips(b.px, b.py, b.bx, b.by, Math.max(2, Math.min(7, Math.round(2 + Math.log2(1 + bbs)))), 0);
+      const el = $('#seats').querySelector('.bet[data-id="' + CSS.escape(p.id) + '"]'); if (el) el.style.animationDelay = '.45s';
+    }
+    if (b.last && b.last !== a.last && !/^(SB|BB|Ante|Straddle)/.test(b.last)) actLabel(b.last, b);
+    else if (b.folded && !a.folded && !b.last) actLabel('Fold', b);
+  });
+  if (!same){
+    let any = false;
+    Object.keys(prev.p).forEach(id => { const a = prev.p[id]; if (a.bet > 0){ any = true; flyChips(a.bx, a.by, 758, 234, 4, 0); } });
+    if (any) setTimeout(() => { const pp = $('#potPill'); pp.classList.remove('potpulse'); void pp.offsetWidth; pp.classList.add('potpulse'); }, 650);
+  }
+}
+// someone hits a Kukubabou straight: private to you while the hand is live, for everyone once it's shown
+function kukuCheck(v){
+  const H = v.hand; if (!H || FX.first !== false){ FX.first = false; if (H){ FX.kukuMe = H.num; FX.kukuShown = new Set(v.players.filter(p => /Kukubabou/.test(p.handName || '')).map(p => H.num + ':' + p.id)); } return; }
+  FX.kukuShown = FX.kukuShown || new Set();
+  if (H.myKuku && FX.kukuMe !== H.num && H.street !== 'done'){ FX.kukuMe = H.num; kukuBlast('You hit it', true, /flush/.test(H.myKuku)); return; }
+  v.players.forEach(p => {
+    const k = H.num + ':' + p.id;
+    if (/Kukubabou/.test(p.handName || '') && !FX.kukuShown.has(k)){ FX.kukuShown.add(k); if (p.id === v.me && FX.kukuMe === H.num) return; FX.kukuMe = H.num; kukuBlast(p.id === v.me ? 'You hit it' : esc(p.name) + ' hit it', false, /flush/.test(p.handName)); }
+  });
+}
+function kukuBlast(who, quiet, flush){
+  const box = document.createElement('div'); box.className = 'kukufx' + (quiet ? ' quiet' : '');
+  const word = 'KUKUBABOU!'.split('').map((ch, i) => '<b style="animation-delay:' + (0.25 + i * 0.07).toFixed(2) + 's">' + ch + '</b>').join('');
+  const wrap = ['Q','K','A','2','3'].map((r, i) => '<i style="--a:' + (-60 + i * 30) + 'deg;animation-delay:' + (0.05 + i * 0.09).toFixed(2) + 's">' + r + '<small>' + (flush ? '&#9829;' : ['&#9824;','&#9829;','&#9830;','&#9827;','&#9824;'][i]) + '</small></i>').join('');
+  box.innerHTML = '<div class="kfan">' + wrap + '</div><div class="kword">' + word + '</div><div class="ksub">' + who + (flush ? ': Kukubabou straight flush' : ': Kukubabou straight') + '</div>';
+  if (!quiet) for (let k = 0; k < 46; k++){ const c = document.createElement('span'); c.className = 'kconf'; c.style.left = (40 + Math.random() * 20) + '%'; c.style.setProperty('--x', (Math.random() * 1300 - 650) + 'px'); c.style.setProperty('--y', (-200 - Math.random() * 380) + 'px'); c.style.setProperty('--r', (Math.random() * 1080 - 540) + 'deg'); c.style.background = ['#f2d27a','#e9c46a','#fff3c4','#ff5a4e','#8fe388','#9fd3ff'][k % 6]; c.style.animationDelay = (0.2 + Math.random() * 0.25).toFixed(2) + 's'; box.appendChild(c); }
+  $('#emotes').appendChild(box);
+  if (!quiet){ const st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); setTimeout(() => st.classList.remove('shake'), 600); }
+  if (typeof SOUND !== 'undefined' && SOUND) try { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i === 6 ? 0.6 : 0.16, { type:'triangle', g: quiet ? 0.08 : 0.18, at: 0.25 + i * 0.11 })); } catch(e){}
+  setTimeout(() => box.classList.add('out'), quiet ? 2400 : 3600); setTimeout(() => box.remove(), quiet ? 3000 : 4300);
+}
 function slotOf(p, i, v){
   const n = v.players.length, meIdx = Math.max(0, v.players.findIndex(q => q.id === v.me)), me = v.players[meIdx];
   if (p.seat != null && me && me.seat != null) return (p.seat - me.seat + 10) % 10;
@@ -1630,7 +1745,7 @@ function render(v){
   const used = {};
   if (!H || ANIM.hand !== H.num){ ANIM.hand = H ? H.num : null; ANIM.seen = new Set(); ANIM.folds = new Set(v.players.filter(p => p.folded).map(p => p.id)); ANIM.boardCount = 0; if (ANIM.first){ /* nothing */ } }
   if (ANIM.first){ ANIM.first = false; if (H){ v.players.forEach(p => { ANIM.seen.add('h:' + p.id + ':0'); ANIM.seen.add('h:' + p.id + ':1'); }); H.board.forEach((c, i) => ANIM.seen.add('b:' + i)); (H.board2||[]).forEach((c, i) => ANIM.seen.add('b2:' + i)); ANIM.boardCount = H.board.length; if (H.street === 'done') ANIM.doneFor = H.num; } }
-  let html = '';
+  let html = ''; const FXPOS = {};
   const mySeat = (v.players[meIdx] && v.players[meIdx].seat) || 0;
   v.players.forEach((p, i) => {
     const rel = (i - meIdx + n) % n;
@@ -1653,30 +1768,33 @@ function render(v){
     else if (p.allIn) av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div><span class="lab">All in</span>';
     else av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div>';
     const TROPHY = '<svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V17h3v3H8v-3h3v-2.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zm0 4H6v1a2 2 0 001 1.7zm10 0v2.7A2 2 0 0018 8V7z"/></svg>';
-    html += '<div class="slot' + (p.toAct?' toact':'') + (H && H.street === 'done' && p.won > 0 ? ' winner' : '') + (p.folded||out?' folded':'') + (p.showed ? ' showed' : '') + '" style="left:' + x + 'px;top:' + y + 'px">'
+    html += '<div data-id="' + esc(p.id) + '" class="slot' + (p.id === v.me ? ' me' : '') + (p.toAct?' toact':'') + (H && H.street === 'done' && p.won > 0 ? ' winner' : '') + (p.folded||out?' folded':'') + (p.showed ? ' showed' : '') + '" style="left:' + x + 'px;top:' + y + 'px">'
       + (cards ? '<div class="cards" style="' + (top ? 'bottom:auto;top:80px' : '') + '">' + cards + '</div>' : '')
       + ((p.wins || p.rebuys || p.streak >= 2) ? '<div class="badges">' + (p.streak >= 2 ? '<div class="badge st" title="Win streak">&#128293;' + p.streak + '</div>' : '') + (p.rebuys ? '<div class="badge rb" title="Rebuys">&#8635;' + p.rebuys + '</div>' : '') + (p.wins ? '<div class="wins" title="Hands won">' + TROPHY + p.wins + '</div>' : '') + '</div>' : '')
       + (p.chips > 0 ? '<div class="tower' + (top ? ' tt' : '') + '">' + chipsHTML(stackCounts(p.chips, v.settings.bb), 'tower') + '</div>' : '')
       + '<div class="pod"><div class="av">' + av + '</div>'
       + '<div class="info"><div class="nm">' + esc(p.name) + '</div><div class="stk">' + fmtH(p.chips) + '</div></div>'
-      + (p.toAct && H && H.clock && H.clock.id === p.id ? '<div class="timer' + (H.clock.bank ? ' bank' : '') + '" style="--w:' + Math.round(H.clock.left / H.clock.total * 100) + '%;animation-duration:' + H.clock.left + 'ms"></div><div class="tleft" data-end="' + (Date.now() + H.clock.left) + '"></div>' : '')
+      + (p.toAct && H && H.clock && H.clock.id === p.id ? '<div class="timer' + (H.clock.bank ? ' bank' : '') + '" style="--w:' + Math.round(H.clock.left / H.clock.total * 100) + '%;animation-duration:' + H.clock.left + 'ms"></div><div class="tleft' + (H.clock.bank ? ' bk' : '') + '" data-end="' + (Date.now() + H.clock.left) + '"></div>' + (H.clock.bank ? '<div class="banklab">TIME BANK</div>' : '') : '')
       + '</div>'
       + (p.eq != null && H && H.street !== 'done' ? '<div class="eq' + (top ? ' top' : '') + '">' + p.eq + '%</div>' : '')
       + (p.won ? '<div class="won">+' + esc(fmtT(p.won)) + '</div>' : '')
       + ((p.handName || (p.id === v.me && H && H.myHand)) && !p.folded ? '<div class="handNm' + (top ? ' tn' : '') + '">' + esc(p.handName || H.myHand) + '</div>' : '')
       + '</div>';
     const px = x + 129, py = y + 46;
+    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
     if (p.last && !p.folded && H && H.street !== 'done' && !/^(SB|BB|Ante)/.test(p.last)){
       const word = p.last.split(' ')[0].toLowerCase();
       let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 300; ay = y - 70; } else if (top){ ax = x + 40; ay = y + 140; }
       html += '<div class="bubble" style="left:' + ax + 'px;top:' + ay + 'px">' + esc(word) + '</div>';
     }
-    if (p.bet > 0 && !(H && H.street === 'done')){ let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x + 40; by = y - 22; } else if (top){ bx = x + 335; by = y + 132; } html += '<div class="bet" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
+    if (p.bet > 0 && !(H && H.street === 'done')){ const { bx, by } = FXPOS[p.id]; html += '<div class="bet" data-id="' + esc(p.id) + '" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
     if (p.btn){ const left = !top && y <= 500 && x < CX; const dx = left ? x + 262 : x - 36, dy = y + 56; html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
   });
   const canSit = v.players.some(p => p.id === v.me);
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty' + (canSit ? ' sit' : '') + '" data-seat="' + ((si + mySeat) % 10) + '" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span>' + (canSit ? '<span class="sithere">Sit here</span>' : '') + '</div>'; });
   $('#seats').innerHTML = html;
+  actionFx(v, FXPOS);
+  kukuCheck(v);
   $('#pauseOv').classList.toggle('hidden', !v.paused); if (v.paused) $('#pauseBy').textContent = 'Paused by ' + v.paused.by;
   $('#stage').classList.toggle('paused', !!v.paused);
   $('#seats').querySelectorAll('.slot.sit').forEach(el => el.onclick = () => send({ t:'seat', s:+el.dataset.seat }));
@@ -1701,7 +1819,7 @@ function render(v){
         $('#emotes').appendChild(d);
         requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (x + 129 - 755) + 'px,' + (y + 46 - 186) + 'px)'; d.style.opacity = '0'; }));
         setTimeout(() => d.remove(), 1000);
-      }, 250 + k * 90);
+      }, 750 + k * 90);
     });
   }
   $('#stage').classList.toggle('two', !!(H && H.board2));
@@ -1869,7 +1987,7 @@ function tickBlinds(){
 }
 setInterval(tickBlinds, 1000);
 setInterval(() => { if (ROLE === 'host' && G && !G.offline && NETMODE !== 'relay') G.players.forEach(p => { if (!p.bot && p.id !== hostId() && p.connected !== false) NET.send(p.id, { t:'hb' }); }); }, 3000);
-setInterval(() => { if (V && V.paused) return; document.querySelectorAll('#seats .tleft').forEach(el => { const s = Math.ceil((+el.dataset.end - Date.now()) / 1000); el.textContent = s <= 10 && s > 0 ? s + 's' : ''; }); }, 250);
+setInterval(() => { if (V && V.paused) return; document.querySelectorAll('#seats .tleft').forEach(el => { const s = Math.ceil((+el.dataset.end - Date.now()) / 1000); el.textContent = s > 0 && (s <= 10 || el.classList.contains('bk')) ? s + 's' : ''; }); }, 250);
 function showStats(v){
   const f = v.final;
   $('#statsSub').textContent = f.hands + ' hands played';
@@ -2104,7 +2222,8 @@ const SIDE = [
   { k:'blindsEvery', t:'num', l:'Blinds go up every N minutes', d:'About ×1.5 each level. 0 = off' },
   { k:'rebuy', t:'bool', l:'Rebuys', d:'Busted players can buy back in for the starting stack' },
   { k:'hint', t:'bool', l:'Show your hand strength', d:'Your current hand name under your cards' },
-  { k:'auto', t:'bool', l:'Auto-deal next hand', d:'Deals 6 seconds after each hand' },
+  { k:'auto', t:'bool', l:'Auto-deal next hand', d:'Deals the next hand by itself' },
+  { k:'gap', t:'num', l:'Seconds between hands', d:'Time to look at the result before the next deal', show:S=>S.auto },
 ];
 function ruleRows(S, editable, extra){
   let h = '';
