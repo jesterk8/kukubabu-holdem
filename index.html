@@ -594,27 +594,31 @@ html.four .cs.k-bet .ccol,html.four .cs.k-pot .ccol{transform:scale(1.25);transf
 #stage.two #board::before{content:"1"}#stage.two #board2::before{content:"2"}
 #stage.two #status{top:476px}
 #stage.two #dealBtn{top:510px}
-/* heads-up: bigger and easier to read */
+/* heads-up, pokernow style: you bottom centre, opponent top centre, cards sitting on the name plates */
 #raisePanel{z-index:50}
 #stage.hu .slot.empty{display:none}
-#stage.hu .slot.huo .cards{left:6px !important;bottom:76px !important;top:auto !important;gap:6px;z-index:3}
-#stage.hu .slot.huo .card{width:120px;height:168px}
-#stage.hu .slot.huo .tower{left:270px;top:auto;bottom:calc(100% + 3px)}
+#stage.hu #actions{left:730px;transform:scale(.8);transform-origin:right top}
+#stage.hu .slot.me .cards,#stage.hu .slot.huo .cards{left:14px !important;bottom:74px !important;top:auto !important;gap:6px;z-index:3}
+#stage.hu .slot.me .card{width:112px;height:157px}
+#stage.hu .slot.huo .card{width:104px;height:146px}
+#stage.hu .slot.me .tower,#stage.hu .slot.huo .tower{left:270px;top:auto;bottom:calc(100% + 3px)}
+#stage.hu .slot.me .handNm{top:-130px;left:100%;margin:0 0 0 12px;transform:none}
 #stage.hu .slot.huo .handNm{top:50%;left:100%;margin:0 0 0 12px;transform:translateY(-50%)}
 #stage.hu .pod .nm{font-size:24px}
 #stage.hu .pod .stk{font-size:28px}
 #stage.hu .handNm{font-size:20px;padding:4px 14px}
-#stage.hu #potPill{left:560px;top:204px;font-size:40px;min-width:210px;height:58px}
-#stage.hu #board{top:262px}
-#stage.hu #board .card.big{width:120px;height:168px}
+#stage.hu #potPill{left:758px;top:256px;height:50px;font-size:34px}
+#stage.hu #board{top:314px}
+#stage.hu #board .card.big{width:104px;height:146px}
 #stage.hu .bet .amt{font-size:22px}
 #stage.hu .bubble{font-size:24px}
-#stage.hu #status{font-size:20px}
-#stage.hu.two #board{left:330px;top:266px;transform:scale(.75)}
-#stage.hu.two #board2{left:330px;top:396px;transform:scale(.75)}
+#stage.hu #status{left:200px;width:300px;top:372px;font-size:20px}
+#stage.hu #dealBtn{left:270px;top:420px}
+#stage.hu.two #board{left:250px;top:300px;transform:scale(.62)}
+#stage.hu.two #board2{left:250px;top:405px;transform:scale(.62)}
 #stage.hu.two #board .card.big{width:116px;height:163px}
-#stage.hu.two #status{top:530px;left:330px;width:460px}
-#stage.hu.two #dealBtn{top:566px;left:480px}
+#stage.hu.two #status{left:250px;width:380px;top:520px}
+#stage.hu.two #dealBtn{left:360px;top:556px}
 </style>
 </head>
 <body>
@@ -818,7 +822,7 @@ let actKey = '';
 let G = null;
 let nextTimer = null;
 const THEMES = { gold:'Black & gold', green:'Classic green', blue:'Royal blue', red:'Burgundy', purple:'Midnight purple' };
-const DEFAULTS = { gap:15, turnTime:45, timeBank:60, theme:'gold', bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
+const DEFAULTS = { muck:true, gap:15, turnTime:45, timeBank:60, theme:'gold', bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
 const SOUNDBOARD = { airhorn:'Airhorn', bruh:'Bruh', drumroll:'Drumroll', ooh:'Oooh', trombone:'Sad trombone' };
 const EMOJIS = ['😂','😡','🐟','🔥','💀','🤡','😭','👏'];
 function newStats(){ return { byCat:{}, sdWins:0, foldWins:0, think:0, decisions:0, dealt:0, vpip:0, won:0, bigPot:0, shows:0, showsWon:0, p72:0, bounty:0, bestStreak:0 }; }
@@ -928,8 +932,8 @@ function hostMsg(cid, m){
     const now = Date.now(); if (p.emoteAt && now - p.emoteAt < 800) return;
     p.emoteAt = now; p.emote = { e:m.e, id: ++G.emoteSeq }; sync();
   } else if (m.t === 'showcard'){
-    const H = G.hand, st = H && H.st[cid], i = Number(m.i);
-    if (!G.settings.showOn || !st || st.folded || H.street !== 'preflop' || H.shown[cid] != null || !(i === 0 || i === 1)) return;
+    const H = G.hand, st = H && H.st[cid], i = rnd(2);
+    if (!G.settings.showOn || !st || st.folded || H.street !== 'preflop' || H.shown[cid] != null) return;
     H.shown[cid] = i; glog((P(cid)||{}).name + ' plays with a card face up: ' + cardTxt(H.holes[cid][i])); sync();
   } else if (m.t === 'slowroll'){
     const H = G.hand, st = H && H.st[cid];
@@ -1189,6 +1193,7 @@ function doAct(id, a, amt){
     if (s.allIn) label += ' (all in)';
   } else return;
   s.acted = true; s.last = label;
+  if (H.street === 'river' && /^(Bet|Raise)/.test(label)) H.riverAgg = id;
   if (H.street === 'preflop' && /^(Call|Bet|Raise)/.test(label) && !H.vpip.includes(id)) H.vpip.push(id);
   glog(p.name + ': ' + label);
   if (live().length === 1) return winByFold();
@@ -1303,10 +1308,17 @@ function winByFold(){
 // Showdown in two beats, like pokernow: everyone's cards flip, a pause, then the pot goes to the winner
 function showdown(){
   const H = G.hand; if (H.street === 'showdown' || H.street === 'done') return;
-  const wasOpen = H.showCards && !H.rit;
+  const wasOpen = H.showCards && !H.rit, wasShown = H.showCards;
   H.eq = null; H.street = 'showdown'; H.showCards = true; H.toAct = null;
   if (H.board.length < 5) H.board = H.full.slice(0,5);
   const L = live(), kk = G.settings.kuku;
+  // like real poker: last river bettor (or first player after the button) shows first, the others only show to win or tie
+  H.mucked = [];
+  if (G.settings.muck && !wasShown && L.length > 1){
+    const first = H.riverAgg && L.includes(H.riverAgg) ? H.riverAgg : L[0], start = L.indexOf(first);
+    const seq = L.slice(start).concat(L.slice(0, start)); let best = -1;
+    seq.forEach(id => { const sc = eval7(H.holes[id].concat(H.board), kk).score; if (sc >= best) best = sc; else { H.mucked.push(id); glog(P(id).name + ' mucks'); } });
+  }
   L.forEach(id => { H.names[id] = eval7(H.holes[id].concat(H.board), kk).name + (H.board2 && H.board2.length === 5 ? ' / ' + eval7(H.holes[id].concat(H.board2), kk).name : ''); });
   if (H.slowWant){ const sc = {}; L.forEach(id => sc[id] = eval7(H.holes[id].concat(H.board), kk).score); const best = Math.max(...L.map(id => sc[id])); H.slowHide = L.find(id => H.slowWant[id] && sc[id] === best) || null; }
   glog('Showdown');
@@ -1422,7 +1434,7 @@ function collect(w, amt){
 function recordHand(H){
   G.history = G.history || [];
   const bb = G.settings.bb;
-  const shown = id => (H.showCards && !H.st[id].folded) || H.revealIds.includes(id) || (H.shown && H.shown[id] != null);
+  const shown = id => (H.showCards && !H.st[id].folded && !(H.mucked || []).includes(id)) || H.revealIds.includes(id) || (H.shown && H.shown[id] != null);
   G.history.push({ num:H.num, board:H.board.slice(), board2:H.board2 ? H.board2.slice() : null, bb,
     players: H.order.map(id => ({ id, name:P(id).name, btn:H.button === id, holes:H.holes[id].slice(), open:shown(id), faceUp:H.shown ? H.shown[id] : null, folded:H.st[id].folded, net:P(id).chips - H.start[id], hand:H.names[id] || '' })),
     acts: H.acts.filter(t => !/^— Hand #/.test(t)) });
@@ -1446,11 +1458,11 @@ function viewFor(pid, see){
     const s = H && H.st[p.id];
     const o = { id:p.id, name:p.name, chips:p.chips, wins:p.wins||0, rebuys:p.rebuys||0, net:p.chips - (p.buyIn||0), streak: G.streak && G.streak.id === p.id ? G.streak.n : 0, emote:p.emote || null, connected:p.connected !== false, inHand:!!s, folded:!!(s&&s.folded), allIn:!!(s&&s.allIn),
                 seat:p.seat, sitOut:!!p.sitOut, bet:s ? s.bet : 0, last:s ? s.last : '', btn: H ? H.button === p.id : false, toAct: H ? H.toAct === p.id : false,
-                showed: !!(H && H.revealIds.includes(p.id)), won: H && H.won[p.id] || 0, eq: H && H.eq && H.eq[p.id] != null && !(H.slow) ? H.eq[p.id] : null, handName: H && H.names[p.id] || '', cards:null, see:false };
+                showed: !!(H && H.revealIds.includes(p.id)), won: H && H.won[p.id] || 0, eq: H && H.eq && H.eq[p.id] != null && !(H.slow) ? H.eq[p.id] : null, handName: H && (p.id === pid || G.reveal || !(H.mucked || []).includes(p.id)) && H.names[p.id] || '', cards:null, see:false };
     if (s){
       const h = H.holes[p.id];
       if (((H.slow && H.slow.id === p.id) || H.slowHide === p.id) && p.id !== pid && !G.reveal){ o.cards = null; o.handName = ''; }
-      else if (p.id === pid || G.reveal || (H.showCards && !s.folded) || H.revealIds.includes(p.id)) o.cards = h;
+      else if (p.id === pid || G.reveal || (H.showCards && !s.folded && !(H.mucked || []).includes(p.id)) || H.revealIds.includes(p.id)) o.cards = h;
       else if (see && h) { o.cards = h; o.see = true; }
       else if (H.one && H.one[p.id] != null && !s.folded) o.cards = h.map((c, i) => i === H.one[p.id] || (H.shown && H.shown[p.id] === i) ? c : null);
       else if (H.shown && H.shown[p.id] != null && !s.folded) o.cards = h.map((c, i) => i === H.shown[p.id] ? c : null);
@@ -1479,7 +1491,7 @@ function viewFor(pid, see){
   v.sfx = G.sfx || null;
   v.canShow = !!(G.settings.showOn && H && H.street === 'preflop' && H.st[pid] && !H.st[pid].folded && H.shown[pid] == null);
   v.canShowOne = !!(H && ['river','done'].includes(H.street) && H.st[pid] && !H.st[pid].folded && !H.revealIds.includes(pid) && !(H.one && H.one[pid] != null) && !H.showCards);
-  v.canShowHand = !!(H && H.street === 'done' && H.st[pid] && !H.revealIds.includes(pid) && !(H.showCards && !H.st[pid].folded));
+  v.canShowHand = !!(H && H.street === 'done' && H.st[pid] && !H.revealIds.includes(pid) && !(H.showCards && !H.st[pid].folded && !(H.mucked || []).includes(pid)));
   v.paused = G.paused ? { by:G.paused.by } : null;
   v.sitOut = !!(me && me.sitOut);
   v.autoRebuy = !!(me && me.autoRebuy); v.rebuyOn = !!G.settings.rebuy;
@@ -1783,7 +1795,7 @@ function streakFx(v, pos){
     const d = fxEl('streakfx', q.px, q.top ? q.py + 60 : q.py - 70, '<span>&#128293; ' + n + ' IN A ROW</span>'); setTimeout(() => d.remove(), 2600); } });
 }
 function huMode(v){ return v.players.length === 2; }
-function posOf(p, i, v){ if (huMode(v)) return p.id === v.me ? [798,585] : [798,160]; return SLOTS[slotOf(p, i, v)]; }
+function posOf(p, i, v){ if (huMode(v)) return p.id === v.me ? [629,610] : [629,150]; return SLOTS[slotOf(p, i, v)]; }
 let POTXY = [758, 234];
 function slotOf(p, i, v){
   const n = v.players.length, meIdx = Math.max(0, v.players.findIndex(q => q.id === v.me)), me = v.players[meIdx];
@@ -1822,7 +1834,7 @@ addEventListener('orientationchange', () => setTimeout(fitStage, 150));
 addEventListener('touchstart', function wake(){ if (SOUND) ac(); removeEventListener('touchstart', wake); }, { passive:true });
 function render(v){
   V = v; fitStage();
-  $('#stage').classList.toggle('hu', huMode(v)); POTXY = huMode(v) ? [560, 234] : [758, 234];
+  $('#stage').classList.toggle('hu', huMode(v)); POTXY = huMode(v) ? [758, 281] : [758, 234];
   const H = v.hand, n = v.players.length;
   const meIdx = Math.max(0, v.players.findIndex(p => p.id === v.me));
   const win = new Set(H ? H.winCards : []);
@@ -1866,14 +1878,14 @@ function render(v){
       + ((p.handName || (p.id === v.me && H && H.myHand)) && !p.folded ? '<div class="handNm' + (top ? ' tn' : '') + '">' + esc(p.handName || H.myHand) + '</div>' : '')
       + '</div>';
     const px = x + 129, py = y + 46;
-    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (huo){ bx = x - 62; by = y + 62; } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
+    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (hu && !huo){ bx = x - 52; by = y + 14; } else if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (huo){ bx = x - 52; by = y + 46; } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
     if (p.last && !p.folded && H && H.street !== 'done' && !/^(SB|BB|Ante)/.test(p.last)){
       const word = p.last.split(' ')[0].toLowerCase();
       let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 300; ay = y - 70; } else if (huo){ ax = x + 320; ay = y + 46; } else if (top){ ax = x + 40; ay = y + 140; }
       html += '<div class="bubble" style="left:' + ax + 'px;top:' + ay + 'px">' + esc(word) + '</div>';
     }
     if (p.bet > 0 && !(H && H.street === 'done')){ const { bx, by } = FXPOS[p.id]; html += '<div class="bet" data-id="' + esc(p.id) + '" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
-    if (p.btn){ const left = huo || (!top && y <= 500 && x < CX); const dx = left ? x + 268 : x - 36, dy = y + 56; html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
+    if (p.btn){ const left = hu || (!top && y <= 500 && x < CX); const dx = left ? x + 268 : x - 36, dy = y + 56; html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
   });
   const canSit = v.players.some(p => p.id === v.me);
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty' + (canSit ? ' sit' : '') + '" data-seat="' + ((si + mySeat) % 10) + '" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span>' + (canSit ? '<span class="sithere">Sit here</span>' : '') + '</div>'; });
@@ -1943,18 +1955,16 @@ function render(v){
   renderEmotesSkip = false;
   // extra buttons: face-up card, rebuy, rabbit hunt
   let ex = '';
-  if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += me.cards.map((c, ci) => '<button data-show="' + ci + '">Show ' + esc(cardTxt(c)) + ' face up</button>').join(''); }
-  if (v.canSlow) ex += '<button data-x="slowroll" class="' + (v.slowOn ? 'hot' : '') + '">Slow-roll if I win: ' + (v.slowOn ? 'ON' : 'off') + '</button>';
+  if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += '<button data-show="r">Face-up bonus: show a random card</button>'; }
   if (v.canRebuy && !v.autoRebuy) ex += '<button class="hot" data-x="rebuy">Rebuy ' + esc(v.settings.stack + ' BB') + '</button>';
   if (v.players.some(p => p.id === v.me) && !v.offline) ex += '<button data-x="pause">' + (v.paused ? 'Resume' : '&#10074;&#10074; Pause game') + '</button>';
   if (v.players.some(p => p.id === v.me)) ex += '<button data-x="sitout" class="' + (v.sitOut ? 'hot' : '') + '">' + (v.sitOut ? 'Sitting out: deal me in' : 'Sit out') + '</button>';
   if (v.rebuyOn) ex += '<button data-x="autorebuy" class="' + (v.autoRebuy ? 'hot' : '') + '">Auto-rebuy: ' + (v.autoRebuy ? 'ON' : 'off') + '</button>';
   if (H && H.canRabbit) ex += '<button data-x="rabbit">Rabbit hunt</button>';
-  if (v.canShowOne) ex += '<button class="hot" data-x="showone">Show 1 random card</button>';
   if (v.canShowHand) ex += '<button class="hot" data-x="showhand">Show my cards</button>';
   if ($('#extra').dataset.h !== ex){
     $('#extra').dataset.h = ex; $('#extra').innerHTML = ex;
-    $('#extra').querySelectorAll('[data-show]').forEach(b => b.onclick = () => send({ t:'showcard', i:+b.dataset.show }));
+    $('#extra').querySelectorAll('[data-show]').forEach(b => b.onclick = () => send({ t:'showcard' }));
     $('#extra').querySelectorAll('[data-x]').forEach(b => b.onclick = () => send({ t:b.dataset.x }));
   }
   // blind levels
@@ -2313,6 +2323,7 @@ const SIDE = [
   { k:'bombEvery', t:'num', l:'Bomb pot every N hands', d:'Everyone antes, no preflop betting. 0 = off' },
   { k:'bombAnte', t:'num', l:'Bomb pot ante', d:'Big blinds per player', show:S=>S.bombEvery > 0 },
   { k:'straddle', t:'bool', l:'Straddle', d:'Player after the big blind posts 2× big blind (3+ players)' },
+  { k:'muck', t:'bool', l:'Losers can muck', d:'At showdown the first player shows, the others only show if they win or tie' },
   { k:'rit', t:'bool', l:'Run it twice', d:'When everyone is all in, the players are asked. All say yes: two boards, pot split' },
   { h:'Game' },
   { k:'turnTime', t:'num', l:'Turn timer (seconds)', d:'When it runs out your time bank kicks in. 0 = off' },
