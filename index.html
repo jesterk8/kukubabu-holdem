@@ -1866,14 +1866,14 @@ function render(v){
       + ((p.handName || (p.id === v.me && H && H.myHand)) && !p.folded ? '<div class="handNm' + (top ? ' tn' : '') + '">' + esc(p.handName || H.myHand) + '</div>' : '')
       + '</div>';
     const px = x + 129, py = y + 46;
-    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (huo){ bx = x - 110; by = y + 40; } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
+    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (huo){ bx = x - 62; by = y + 62; } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
     if (p.last && !p.folded && H && H.street !== 'done' && !/^(SB|BB|Ante)/.test(p.last)){
       const word = p.last.split(' ')[0].toLowerCase();
       let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 300; ay = y - 70; } else if (huo){ ax = x + 320; ay = y + 46; } else if (top){ ax = x + 40; ay = y + 140; }
       html += '<div class="bubble" style="left:' + ax + 'px;top:' + ay + 'px">' + esc(word) + '</div>';
     }
     if (p.bet > 0 && !(H && H.street === 'done')){ const { bx, by } = FXPOS[p.id]; html += '<div class="bet" data-id="' + esc(p.id) + '" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
-    if (p.btn){ const left = !top && y <= 500 && x < CX; const dx = left ? x + 262 : x - 36, dy = y + 56; html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
+    if (p.btn){ const left = huo || (!top && y <= 500 && x < CX); const dx = left ? x + 268 : x - 36, dy = y + 56; html += '<div class="dealer" style="left:' + dx + 'px;top:' + dy + 'px">D</div>'; }
   });
   const canSit = v.players.some(p => p.id === v.me);
   SLOTS.forEach(([x,y], si) => { if (!used[si]) html += '<div class="slot empty' + (canSit ? ' sit' : '') + '" data-seat="' + ((si + mySeat) % 10) + '" style="left:' + x + 'px;top:' + y + 'px"><span class="num">' + (si+1) + '</span>' + (canSit ? '<span class="sithere">Sit here</span>' : '') + '</div>'; });
@@ -2052,6 +2052,8 @@ function renderActions(v){
   const upd = () => { if (!lbl) return; const v = r ? Number(r.value) : 0, all = v >= my.maxTo, go = el.querySelector('#raisePanel .go');
     lbl.textContent = fmtT(v); if (go){ go.classList.toggle('allin', all); go.firstChild.textContent = all ? 'ALL IN ' : (H.cur === 0 ? 'Bet ' : 'Raise to '); } };
   if (r){ r.oninput = () => { nIn.value = toBB(r.value); upd(); }; nIn.oninput = () => { r.value = fromBox(); upd(); }; upd();
+    nIn.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); r.value = fromBox(); upd(); const g = el.querySelector('#raisePanel .go'); if (g) g.click(); } };
+    r.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); const g = el.querySelector('#raisePanel .go'); if (g) g.click(); } };
     $('#raiseOpen').onclick = () => $('#raisePanel').classList.toggle('hidden'); }
   el.querySelectorAll('.pre button').forEach(b => b.onclick = () => { r.value = b.dataset.p; nIn.value = toBB(b.dataset.p); upd(); });
   el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
