@@ -932,8 +932,8 @@ function hostMsg(cid, m){
     const now = Date.now(); if (p.emoteAt && now - p.emoteAt < 800) return;
     p.emoteAt = now; p.emote = { e:m.e, id: ++G.emoteSeq }; sync();
   } else if (m.t === 'showcard'){
-    const H = G.hand, st = H && H.st[cid], i = rnd(2);
-    if (!G.settings.showOn || !st || st.folded || H.street !== 'preflop' || H.shown[cid] != null) return;
+    const H = G.hand, st = H && H.st[cid], i = Number(m.i);
+    if (!G.settings.showOn || !st || st.folded || H.street !== 'preflop' || H.shown[cid] != null || !(i === 0 || i === 1)) return;
     H.shown[cid] = i; glog((P(cid)||{}).name + ' plays with a card face up: ' + cardTxt(H.holes[cid][i])); sync();
   } else if (m.t === 'slowroll'){
     const H = G.hand, st = H && H.st[cid];
@@ -1955,7 +1955,7 @@ function render(v){
   renderEmotesSkip = false;
   // extra buttons: face-up card, rebuy, rabbit hunt
   let ex = '';
-  if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += '<button data-show="r">Face-up bonus: show a random card</button>'; }
+  if (v.canShow){ const me = v.players.find(p => p.id === v.me); if (me && me.cards) ex += me.cards.map((c, ci) => '<button data-show="' + ci + '">Show ' + esc(cardTxt(c)) + ' face up</button>').join(''); }
   if (v.canRebuy && !v.autoRebuy) ex += '<button class="hot" data-x="rebuy">Rebuy ' + esc(v.settings.stack + ' BB') + '</button>';
   if (v.players.some(p => p.id === v.me) && !v.offline) ex += '<button data-x="pause">' + (v.paused ? 'Resume' : '&#10074;&#10074; Pause game') + '</button>';
   if (v.players.some(p => p.id === v.me)) ex += '<button data-x="sitout" class="' + (v.sitOut ? 'hot' : '') + '">' + (v.sitOut ? 'Sitting out: deal me in' : 'Sit out') + '</button>';
@@ -1964,7 +1964,7 @@ function render(v){
   if (v.canShowHand) ex += '<button class="hot" data-x="showhand">Show my cards</button>';
   if ($('#extra').dataset.h !== ex){
     $('#extra').dataset.h = ex; $('#extra').innerHTML = ex;
-    $('#extra').querySelectorAll('[data-show]').forEach(b => b.onclick = () => send({ t:'showcard' }));
+    $('#extra').querySelectorAll('[data-show]').forEach(b => b.onclick = () => send({ t:'showcard', i:+b.dataset.show }));
     $('#extra').querySelectorAll('[data-x]').forEach(b => b.onclick = () => send({ t:b.dataset.x }));
   }
   // blind levels
