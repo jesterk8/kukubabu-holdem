@@ -434,7 +434,7 @@ body{background:#090908}
 #status{top:418px}
 #dealBtn{top:446px}
 .k-tower{gap:1px !important}
-#raisePanel{left:420px !important;width:340px !important}
+#raisePanel{left:60px !important;width:340px !important}
 #raisePanel .pre{gap:6px}
 #raisePanel .pre button{font-size:15px;padding:12px 2px}
 /* phones */
@@ -570,6 +570,51 @@ html.four .cs.k-bet .ccol,html.four .cs.k-pot .ccol{transform:scale(1.25);transf
 .kconf{position:absolute;top:46%;width:12px;height:20px;border-radius:3px;animation:kConf 2.6s cubic-bezier(.15,.6,.4,1) both}
 @keyframes kConf{0%{transform:translate(0,0) rotate(0);opacity:1}55%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 760px)) rotate(var(--r));opacity:0}}
 @keyframes kIn{from{opacity:0}to{opacity:1}}
+.badge.st{background:linear-gradient(180deg,#ff8a2b,#d9480f);font-size:15px;padding:3px 10px;box-shadow:0 0 12px rgba(255,120,30,.7);animation:stPulse 1.6s ease-in-out infinite}
+@keyframes stPulse{50%{box-shadow:0 0 22px rgba(255,140,40,.95)}}
+.streakfx{position:absolute;z-index:33;pointer-events:none;transform:translate(-50%,-50%)}
+.streakfx span{display:block;white-space:nowrap;font-weight:900;font-size:34px;letter-spacing:2px;color:#ffd27a;text-shadow:0 0 18px rgba(255,120,30,.9),0 3px 0 #7a2a05;animation:allIn 2.6s cubic-bezier(.2,1.5,.4,1) both}
+.act.allin{background:linear-gradient(180deg,#a3161f,#6b0d13) !important;border-color:#ff5a4e !important;color:#fff !important;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+#raisePanel .go.allin{background:linear-gradient(180deg,#d7262f,#8e1018) !important;color:#fff !important;letter-spacing:2px}
+#ritOv{position:absolute;left:300px;top:230px;width:900px;height:260px;z-index:31;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#ritOv .pb{pointer-events:auto;background:rgba(10,10,10,.9);border:2px solid #e9c46a;border-radius:18px;padding:20px 40px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:pop .3s both}
+#ritOv .pt{font-size:38px;font-weight:900;color:#e9c46a;letter-spacing:2px}
+#ritWho{display:flex;gap:14px;justify-content:center;margin:8px 0 12px;font-size:18px;font-weight:800;color:#ccc}
+#ritWho .y{color:#8fe388}#ritWho .n{color:#ff6b5e}
+#ritBtns{display:flex;gap:14px;justify-content:center}
+#ritBtns button{font-size:20px;padding:10px 26px}
+#ritOv .rbar{height:5px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:14px;overflow:hidden}
+#ritOv .rbar i{display:block;height:100%;width:100%;background:#e9c46a}
+@keyframes ritBar{from{width:100%}to{width:0}}
+/* run it twice: the two boards stacked, the second only shows the cards dealt for it */
+#stage.two #board{left:437px;top:262px;transform:scale(.6);transform-origin:left top}
+#stage.two #board2{left:437px;top:366px;transform:scale(.6);transform-origin:left top}
+#board2 .card.slotgap{visibility:hidden}
+#stage.two #board::before,#stage.two #board2::before{position:absolute;left:-58px;top:50%;transform:translateY(-50%);font-weight:900;font-size:30px;color:#e9c46a;background:rgba(0,0,0,.6);border:2px solid #e9c46a;border-radius:50%;width:44px;height:44px;line-height:42px;text-align:center}
+#stage.two #board::before{content:"1"}#stage.two #board2::before{content:"2"}
+#stage.two #status{top:476px}
+#stage.two #dealBtn{top:510px}
+/* heads-up: bigger and easier to read */
+#raisePanel{z-index:50}
+#stage.hu .slot.empty{display:none}
+#stage.hu .slot.huo .cards{left:6px !important;bottom:76px !important;top:auto !important;gap:6px;z-index:3}
+#stage.hu .slot.huo .card{width:120px;height:168px}
+#stage.hu .slot.huo .tower{left:270px;top:auto;bottom:calc(100% + 3px)}
+#stage.hu .slot.huo .handNm{top:50%;left:100%;margin:0 0 0 12px;transform:translateY(-50%)}
+#stage.hu .pod .nm{font-size:24px}
+#stage.hu .pod .stk{font-size:28px}
+#stage.hu .handNm{font-size:20px;padding:4px 14px}
+#stage.hu #potPill{left:560px;top:204px;font-size:40px;min-width:210px;height:58px}
+#stage.hu #board{top:262px}
+#stage.hu #board .card.big{width:120px;height:168px}
+#stage.hu .bet .amt{font-size:22px}
+#stage.hu .bubble{font-size:24px}
+#stage.hu #status{font-size:20px}
+#stage.hu.two #board{left:330px;top:266px;transform:scale(.75)}
+#stage.hu.two #board2{left:330px;top:396px;transform:scale(.75)}
+#stage.hu.two #board .card.big{width:116px;height:163px}
+#stage.hu.two #status{top:530px;left:330px;width:460px}
+#stage.hu.two #dealBtn{top:566px;left:480px}
 </style>
 </head>
 <body>
@@ -613,6 +658,7 @@ html.four .cs.k-bet .ccol,html.four .cs.k-pot .ccol{transform:scale(1.25);transf
   <button id="sbBtn" title="Soundboard: plays for everyone">&#128239;</button>
   <div id="sbPop" class="hidden"></div>
   <div id="volPop" class="hidden"></div>
+  <div id="ritOv" class="hidden"><div class="pb"><div class="pt">RUN IT TWICE?</div><div id="ritWho"></div><div id="ritBtns"><button id="ritYes" class="primary">Yes, twice</button><button id="ritNo">No, once</button></div><div class="rbar"><i id="ritBar"></i></div></div></div>
   <div id="pauseOv" class="hidden"><div class="pb"><div class="pt">&#10074;&#10074; PAUSED</div><div id="pauseBy"></div><button id="resumeBtn" class="primary">Resume</button></div></div>
   <div id="rim"></div><div id="felt"></div>
   <div id="potPill"></div>
@@ -772,7 +818,7 @@ let actKey = '';
 let G = null;
 let nextTimer = null;
 const THEMES = { gold:'Black & gold', green:'Classic green', blue:'Royal blue', red:'Burgundy', purple:'Midnight purple' };
-const DEFAULTS = { gap:12, turnTime:30, timeBank:60, theme:'gold', bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
+const DEFAULTS = { gap:15, turnTime:45, timeBank:60, theme:'gold', bbv:1, sb:5, bb:10, stack:100, b72On:true, b72:5, kuku:true, bKukuOn:true, bKuku:10, streakOn:true, streakN:3, streakAmt:3, showOn:true, showAmt:4, bombEvery:0, bombAnte:2, straddle:false, rit:false, blindsEvery:0, rebuy:true, hint:true, auto:true };
 const SOUNDBOARD = { airhorn:'Airhorn', bruh:'Bruh', drumroll:'Drumroll', ooh:'Oooh', trombone:'Sad trombone' };
 const EMOJIS = ['😂','😡','🐟','🔥','💀','🤡','😭','👏'];
 function newStats(){ return { byCat:{}, sdWins:0, foldWins:0, think:0, decisions:0, dealt:0, vpip:0, won:0, bigPot:0, shows:0, showsWon:0, p72:0, bounty:0, bestStreak:0 }; }
@@ -852,6 +898,10 @@ function hostMsg(cid, m){
   } else if (m.t === 'sitout'){
     const p = P(cid); if (!p) return; p.sitOut = !p.sitOut; glog(p.name + (p.sitOut ? ' is sitting out' : ' is back in')); sync();
     if (!p.sitOut && G.settings.auto && G.hand && G.hand.street === 'done' && !nextTimer) finishHand();
+  } else if (m.t === 'showone'){
+    const H = G.hand, p = P(cid), st = H && H.st[cid]; H && (H.one = H.one || {});
+    if (!H || !p || !st || st.folded || !['river','done'].includes(H.street) || H.revealIds.includes(cid) || H.one[cid] != null || (H.showCards && H.street === 'done')) return;
+    const i = Math.random() < 0.5 ? 0 : 1; H.one[cid] = i; glog(p.name + ' shows one card: ' + cardTxt(H.holes[cid][i])); sync();
   } else if (m.t === 'showhand'){
     const H = G.hand, p = P(cid); if (!H || H.street !== 'done' || !H.st[cid] || !p || H.revealIds.includes(cid)) return;
     H.revealIds.push(cid); glog(p.name + ' shows ' + H.holes[cid].map(cardTxt).join(' '));
@@ -859,6 +909,9 @@ function hostMsg(cid, m){
     sync();
   } else if (m.t === 'leave'){
     const p = P(cid); if (p && p.connected !== false){ p.connected = false; p.awayAt = m.soft ? Date.now() : Date.now() - 60000; glog(p.name + (m.soft ? ' disconnected' : ' left the table')); awayCheck(); sync(); }
+  } else if (m.t === 'ritvote'){
+    const H = G.hand, A = H && H.ritAsk;
+    if (A && A.ids.includes(cid) && A.votes[cid] == null){ A.votes[cid] = !!m.yes; if (!m.yes || A.ids.every(id => A.votes[id] != null)) ritDecide(); else sync(); }
   } else if (m.t === 'pause'){
     const p = P(cid); if (p) togglePause(p.name);
   } else if (m.t === 'act'){
@@ -1148,6 +1201,12 @@ function betsToPot(H){
   H.order.forEach(id => { const b = H.st[id].bet; if (b > 0) chipCounts(b, G.settings.bb).forEach((k, i) => H.potChips[i] += k); });
 }
 function nextStreet(){
+  const H = G.hand; if (!H || H.street === 'done') return;
+  H.toAct = null; sync();
+  const go = () => { if (G.hand !== H || H.street === 'done') return; if (G.paused) return setTimeout(go, 500); streetNow(); };
+  setTimeout(go, 1400);
+}
+function streetNow(){
   const H = G.hand;
   betsToPot(H);
   H.order.forEach(id => { const s = H.st[id]; s.bet = 0; s.acted = false; if (!s.folded && !s.allIn) s.last = ''; });
@@ -1156,18 +1215,31 @@ function nextStreet(){
   const live2 = actionable().length <= 1;
   if (live2 && live().length > 1){
     H.showCards = true;
-    if (G.settings.rit && !H.rit){
-      H.rit = true; H.ritBase = H.board.length;
-      H.full2 = secondBoard(H);
-      glog('All in: running it twice');
-      banner('RUN IT TWICE', 'Two boards, the pot is split between them');
+    if (G.settings.rit && !H.rit && !H.ritAsked){
+      H.ritAsked = true;
+      H.ritAsk = { ids: live().slice(), votes:{}, until: Date.now() + 15000 };
+      H.ritAsk.ids.forEach(id => { if (P(id).bot) H.ritAsk.votes[id] = true; });
+      H.eq = calcEquity(H);
+      glog('All in: run it twice?');
+      sync(); clearTimeout(ritTimer); ritTimer = setTimeout(ritDecide, 15000); return;
     }
   }
-  if (live2 && live().length > 1){ H.eq = calcEquity(H); sync(); setTimeout(runout, 2800); return; }
+  if (live2 && live().length > 1){ H.eq = calcEquity(H); sync(); setTimeout(runout, 3600); return; }
   dealStreet();
-  if (live2){ sync(); setTimeout(runout, 1100); return; }
+  if (live2){ sync(); setTimeout(runout, 1800); return; }
   H.toAct = nextActionable(H.order[H.order.length-1]);
   sync();
+}
+let ritTimer = null;
+// everyone all in: run it twice only if every player still in says yes (no answer in 15s = once)
+function ritDecide(){
+  const H = G.hand; clearTimeout(ritTimer); if (!H || !H.ritAsk || H.street === 'done') return;
+  const A = H.ritAsk, yes = A.ids.every(id => A.votes[id] === true); H.ritAsk = null;
+  if (yes){
+    H.rit = true; H.ritBase = H.board.length; H.full2 = secondBoard(H);
+    glog('All in: running it twice'); banner('RUN IT TWICE', 'Two boards, the pot is split between them');
+  } else { const no = A.ids.filter(id => A.votes[id] === false).map(id => P(id).name); glog(no.length ? no.join(', ') + ' said no: running it once' : 'No answer: running it once'); }
+  H.eq = calcEquity(H); sync(); setTimeout(runout, 3000);
 }
 function dealStreet(){
   const H = G.hand;
@@ -1192,14 +1264,14 @@ function runout(){
       glog('Board 2: ' + H.board2.map(cardTxt).join(' '));
       H.eq = null; sync();
       const fresh = H.board2.length - Math.max(had, H.ritBase);
-      setTimeout(runout, (H.board2.length === 4 ? 2600 : 2200) + fresh * 350); return;
+      setTimeout(runout, (H.board2.length === 4 ? 3400 : 2900) + fresh * 350); return;
     }
-    setTimeout(() => { if (G.hand === H) showdown(); }, H.rit ? 900 : 300); return;
+    setTimeout(() => { if (G.hand === H) showdown(); }, H.rit ? 1400 : 900); return;
   }
   const before = H.board.length;
   dealStreet(); H.eq = calcEquity(H); sync();
   const fresh = H.board.length - before;
-  setTimeout(runout, (H.board.length === 4 ? 2700 : H.board.length === 5 ? (H.rit ? 2400 : 1500) : 2300) + fresh * 350);
+  setTimeout(runout, (H.board.length === 4 ? 3500 : H.board.length === 5 ? (H.rit ? 3200 : 2200) : 3000) + fresh * 350);
 }
 // Win chance for each player still in, from the cards everyone can see (like pokernow's all-in odds)
 function calcEquity(H){
@@ -1362,7 +1434,7 @@ function finishHand(){
   if (G.ownerBack){ setTimeout(handBack, 2500); }
   H.order.forEach(id => { const p = P(id); if (p.chips === 0){ glog(p.name + ' is busted'); banner('BUSTED', p.name + ' is out of chips' + (G.settings.rebuy ? (p.autoRebuy ? '. Auto-rebuy next hand' : '. Rebuy?') : '')); p.emote = { e:'💀', id: ++G.emoteSeq }; } });
   sync();
-  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>present(p) && (p.chips>0 || (p.autoRebuy && G.settings.rebuy))).length >= 2) startHand(); }, Math.max(3, +G.settings.gap || 12) * 1000 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
+  if (G.settings.auto){ clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (!G.final && G.players.filter(p=>present(p) && (p.chips>0 || (p.autoRebuy && G.settings.rebuy))).length >= 2) startHand(); }, Math.max(3, +G.settings.gap || 15) * 1000 + (H.slow ? 3600 : 0) + (H.pendingBanner ? 2800 : 0)); }
 }
 
 // ---- views ----
@@ -1380,13 +1452,14 @@ function viewFor(pid, see){
       if (((H.slow && H.slow.id === p.id) || H.slowHide === p.id) && p.id !== pid && !G.reveal){ o.cards = null; o.handName = ''; }
       else if (p.id === pid || G.reveal || (H.showCards && !s.folded) || H.revealIds.includes(p.id)) o.cards = h;
       else if (see && h) { o.cards = h; o.see = true; }
+      else if (H.one && H.one[p.id] != null && !s.folded) o.cards = h.map((c, i) => i === H.one[p.id] || (H.shown && H.shown[p.id] === i) ? c : null);
       else if (H.shown && H.shown[p.id] != null && !s.folded) o.cards = h.map((c, i) => i === H.shown[p.id] ? c : null);
       o.faceUp = H.shown && H.shown[p.id] != null ? H.shown[p.id] : null;
     }
     v.players.push(o);
   });
   if (H){
-    v.hand = { num:H.num, street:H.street, board:H.board, board2:H.board2 || null, ritBase:H.ritBase || 0, clock: H.clock ? { id:H.clock.id, left: H.clock.left != null ? H.clock.left : Math.max(0, H.clock.end - Date.now()), total:H.clock.total, bank:H.clock.bank } : null, potChips:H.potChips || null, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
+    v.hand = { ritAsk: H.ritAsk ? { ids:H.ritAsk.ids, votes:H.ritAsk.votes, left:Math.max(0, H.ritAsk.until - Date.now()) } : null, num:H.num, street:H.street, board:H.board, board2:H.board2 || null, ritBase:H.ritBase || 0, clock: H.clock ? { id:H.clock.id, left: H.clock.left != null ? H.clock.left : Math.max(0, H.clock.end - Date.now()), total:H.clock.total, bank:H.clock.bank } : null, potChips:H.potChips || null, pot:potTotal(), cur:H.cur, minRaise:H.minRaise, toAct:H.toAct, winCards:H.street==='done' ? H.winCards : [],
                rabbit: H.rabbit ? H.full.slice(H.board.length) : null, canRabbit: H.street === 'done' && H.board.length < 5 && !H.rabbit };
     const s = H.st[pid], p = P(pid);
     if (s && !s.folded && H.board.length >= 3){ const nm = eval7(H.holes[pid].concat(H.board), G.settings.kuku).name; if (G.settings.hint) v.hand.myHand = nm; if (/Kukubabou/.test(nm)) v.hand.myKuku = nm; }
@@ -1405,6 +1478,7 @@ function viewFor(pid, see){
   v.slowOn = !!(H && H.slowWant && H.slowWant[pid]);
   v.sfx = G.sfx || null;
   v.canShow = !!(G.settings.showOn && H && H.street === 'preflop' && H.st[pid] && !H.st[pid].folded && H.shown[pid] == null);
+  v.canShowOne = !!(H && ['river','done'].includes(H.street) && H.st[pid] && !H.st[pid].folded && !H.revealIds.includes(pid) && !(H.one && H.one[pid] != null) && !H.showCards);
   v.canShowHand = !!(H && H.street === 'done' && H.st[pid] && !H.revealIds.includes(pid) && !(H.showCards && !H.st[pid].folded));
   v.paused = G.paused ? { by:G.paused.by } : null;
   v.sitOut = !!(me && me.sitOut);
@@ -1451,7 +1525,7 @@ function sync(){
   if (ROLE !== 'host') return;
   if (!G.paused){ awayCheck(); turnClock(); } pushSnap();
   { const t = G.hand && G.hand.street !== 'done' ? G.hand.toAct : null; if (t !== G.toActId){ G.toActId = t; G.toActAt = t ? Date.now() : null; } }
-  if (!botTimer && !G.paused && G.hand && G.hand.toAct && (P(G.hand.toAct)||{}).bot) botTimer = setTimeout(botMove, 900 + Math.random()*700);
+  if (!botTimer && !G.paused && G.hand && G.hand.toAct && (P(G.hand.toAct)||{}).bot) botTimer = setTimeout(botMove, 1500 + Math.random()*1200);
   if (EXT.preSync) EXT.preSync();
   G.players.forEach(p => { if (p.id !== hostId() && p.connected !== false) NET.send(p.id, { t:'state', v: viewFor(p.id, false) }); });
   render(viewFor(hostId(), !!(EXT.see && EXT.see())));
@@ -1677,7 +1751,7 @@ function actionFx(v, pos){
   });
   if (!same){
     let any = false;
-    Object.keys(prev.p).forEach(id => { const a = prev.p[id]; if (a.bet > 0){ any = true; flyChips(a.bx, a.by, 758, 234, 4, 0); } });
+    Object.keys(prev.p).forEach(id => { const a = prev.p[id]; if (a.bet > 0){ any = true; flyChips(a.bx, a.by, POTXY[0], POTXY[1], 4, 0); } });
     if (any) setTimeout(() => { const pp = $('#potPill'); pp.classList.remove('potpulse'); void pp.offsetWidth; pp.classList.add('potpulse'); }, 650);
   }
 }
@@ -1702,6 +1776,15 @@ function kukuBlast(who, quiet, flush){
   if (typeof SOUND !== 'undefined' && SOUND) try { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i === 6 ? 0.6 : 0.16, { type:'triangle', g: quiet ? 0.08 : 0.18, at: 0.25 + i * 0.11 })); } catch(e){}
   setTimeout(() => box.classList.add('out'), quiet ? 2400 : 3600); setTimeout(() => box.remove(), quiet ? 3000 : 4300);
 }
+function streakFx(v, pos){
+  const seen = FX.streak, now = {}; v.players.forEach(p => now[p.id] = p.streak || 0); FX.streak = now;
+  if (!seen) return;
+  v.players.forEach(p => { const n = now[p.id]; if (n >= 3 && n > (seen[p.id] || 0) && pos[p.id]){ const q = pos[p.id];
+    const d = fxEl('streakfx', q.px, q.top ? q.py + 60 : q.py - 70, '<span>&#128293; ' + n + ' IN A ROW</span>'); setTimeout(() => d.remove(), 2600); } });
+}
+function huMode(v){ return v.players.length === 2; }
+function posOf(p, i, v){ if (huMode(v)) return p.id === v.me ? [798,585] : [798,160]; return SLOTS[slotOf(p, i, v)]; }
+let POTXY = [758, 234];
 function slotOf(p, i, v){
   const n = v.players.length, meIdx = Math.max(0, v.players.findIndex(q => q.id === v.me)), me = v.players[meIdx];
   if (p.seat != null && me && me.seat != null) return (p.seat - me.seat + 10) % 10;
@@ -1739,6 +1822,7 @@ addEventListener('orientationchange', () => setTimeout(fitStage, 150));
 addEventListener('touchstart', function wake(){ if (SOUND) ac(); removeEventListener('touchstart', wake); }, { passive:true });
 function render(v){
   V = v; fitStage();
+  $('#stage').classList.toggle('hu', huMode(v)); POTXY = huMode(v) ? [560, 234] : [758, 234];
   const H = v.hand, n = v.players.length;
   const meIdx = Math.max(0, v.players.findIndex(p => p.id === v.me));
   const win = new Set(H ? H.winCards : []);
@@ -1751,8 +1835,9 @@ function render(v){
     const rel = (i - meIdx + n) % n;
     const si = slotOf(p, i, v);
     used[si] = true;
-    const [x, y] = SLOTS[si];
-    const top = y < 120;
+    const hu = huMode(v), huo = hu && p.id !== v.me;
+    const [x, y] = posOf(p, i, v);
+    const top = !hu && y < 120;
     let cards = '';
     const dealFx = (hx, ci) => { const k = 'h:' + p.id + ':' + ci; if (ANIM.seen.has(k)) return hx; ANIM.seen.add(k); return hx.replace('class="card', 'style="--dx:' + Math.round(CX - x - 150) + 'px;--dy:' + Math.round(CY - y) + 'px;animation-delay:' + (ci * 0.12 + (rel * 0.05)) + 's" class="card dealt'); };
     if (p.inHand && !p.folded) cards = (p.cards || [null, null]).map((c, ci) => { let hx = cardHTML(c, { see:p.see && c != null, win:win.has(c) }); if (p.faceUp === ci && c != null) hx = hx.replace('class="card', 'class="card faceup'); return dealFx(hx, ci); }).join('');
@@ -1768,9 +1853,9 @@ function render(v){
     else if (p.allIn) av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div><span class="lab">All in</span>';
     else av = '<div class="ini" style="background:' + avColor(p.name) + '">' + esc(p.name.slice(0,1)) + '</div>';
     const TROPHY = '<svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V17h3v3H8v-3h3v-2.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zm0 4H6v1a2 2 0 001 1.7zm10 0v2.7A2 2 0 0018 8V7z"/></svg>';
-    html += '<div data-id="' + esc(p.id) + '" class="slot' + (p.id === v.me ? ' me' : '') + (p.toAct?' toact':'') + (H && H.street === 'done' && p.won > 0 ? ' winner' : '') + (p.folded||out?' folded':'') + (p.showed ? ' showed' : '') + '" style="left:' + x + 'px;top:' + y + 'px">'
+    html += '<div data-id="' + esc(p.id) + '" class="slot' + (p.id === v.me ? ' me' : '') + (huo ? ' huo' : '') + (p.toAct?' toact':'') + (H && H.street === 'done' && p.won > 0 ? ' winner' : '') + (p.folded||out?' folded':'') + (p.showed ? ' showed' : '') + '" style="left:' + x + 'px;top:' + y + 'px">'
       + (cards ? '<div class="cards" style="' + (top ? 'bottom:auto;top:80px' : '') + '">' + cards + '</div>' : '')
-      + ((p.wins || p.rebuys || p.streak >= 2) ? '<div class="badges">' + (p.streak >= 2 ? '<div class="badge st" title="Win streak">&#128293;' + p.streak + '</div>' : '') + (p.rebuys ? '<div class="badge rb" title="Rebuys">&#8635;' + p.rebuys + '</div>' : '') + (p.wins ? '<div class="wins" title="Hands won">' + TROPHY + p.wins + '</div>' : '') + '</div>' : '')
+      + ((p.wins || p.rebuys || p.streak >= 3) ? '<div class="badges">' + (p.streak >= 3 ? '<div class="badge st" title="Win streak">&#128293; ' + p.streak + ' in a row</div>' : '') + (p.rebuys ? '<div class="badge rb" title="Rebuys">&#8635;' + p.rebuys + '</div>' : '') + (p.wins ? '<div class="wins" title="Hands won">' + TROPHY + p.wins + '</div>' : '') + '</div>' : '')
       + (p.chips > 0 ? '<div class="tower' + (top ? ' tt' : '') + '">' + chipsHTML(stackCounts(p.chips, v.settings.bb), 'tower') + '</div>' : '')
       + '<div class="pod"><div class="av">' + av + '</div>'
       + '<div class="info"><div class="nm">' + esc(p.name) + '</div><div class="stk">' + fmtH(p.chips) + '</div></div>'
@@ -1781,10 +1866,10 @@ function render(v){
       + ((p.handName || (p.id === v.me && H && H.myHand)) && !p.folded ? '<div class="handNm' + (top ? ' tn' : '') + '">' + esc(p.handName || H.myHand) + '</div>' : '')
       + '</div>';
     const px = x + 129, py = y + 46;
-    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
+    { let bx = px + (CX-px)*0.4, by = py + (CY-py)*0.4 + 10; if (y > 500){ bx = x - 70; by = y + 10; if (p.id !== v.me){ bx = x + 40; by = y - 22; } } else if (huo){ bx = x - 110; by = y + 40; } else if (top){ bx = x + 335; by = y + 132; } FXPOS[p.id] = { px, py, bx, by, top }; }
     if (p.last && !p.folded && H && H.street !== 'done' && !/^(SB|BB|Ante)/.test(p.last)){
       const word = p.last.split(' ')[0].toLowerCase();
-      let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 300; ay = y - 70; } else if (top){ ax = x + 40; ay = y + 140; }
+      let ax = px + (CX-px)*0.2 + (px < CX ? 90 : -90), ay = py + (CY-py)*0.2 - 26; if (y > 500){ ax = x + 300; ay = y - 70; } else if (huo){ ax = x + 320; ay = y + 46; } else if (top){ ax = x + 40; ay = y + 140; }
       html += '<div class="bubble" style="left:' + ax + 'px;top:' + ay + 'px">' + esc(word) + '</div>';
     }
     if (p.bet > 0 && !(H && H.street === 'done')){ const { bx, by } = FXPOS[p.id]; html += '<div class="bet" data-id="' + esc(p.id) + '" style="left:' + bx + 'px;top:' + by + 'px">' + chipStack(p.bet) + '<span class="amt">' + fmtH(p.bet) + '</span></div>'; }
@@ -1795,6 +1880,12 @@ function render(v){
   $('#seats').innerHTML = html;
   actionFx(v, FXPOS);
   kukuCheck(v);
+  streakFx(v, FXPOS);
+  { const A = H && H.ritAsk; $('#ritOv').classList.toggle('hidden', !A);
+    if (A){ const mine = A.ids.includes(v.me) && A.votes[v.me] == null;
+      $('#ritBtns').style.display = mine ? '' : 'none';
+      $('#ritWho').innerHTML = A.ids.map(id => { const q = v.players.find(x => x.id === id); const vt = A.votes[id]; return '<span class="' + (vt === true ? 'y' : vt === false ? 'n' : '') + '">' + esc(q ? q.name : '?') + (vt === true ? ' &#10003;' : vt === false ? ' &#10007;' : ' &hellip;') + '</span>'; }).join('');
+      const key = (H.num) + ':' + A.ids.length; if (FX.ritKey !== key){ FX.ritKey = key; const b = $('#ritBar'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'ritBar ' + A.left + 'ms linear forwards'; } } }
   $('#pauseOv').classList.toggle('hidden', !v.paused); if (v.paused) $('#pauseBy').textContent = 'Paused by ' + v.paused.by;
   $('#stage').classList.toggle('paused', !!v.paused);
   $('#seats').querySelectorAll('.slot.sit').forEach(el => el.onclick = () => send({ t:'seat', s:+el.dataset.seat }));
@@ -1806,18 +1897,18 @@ function render(v){
   $('#board').innerHTML = board;
   if (H && H.board2 && !ANIM.b2Base){ ANIM.b2Base = true; for (let i = 0; i < (H.ritBase || 0); i++) ANIM.seen.add('b2:' + i); ANIM.b2Count = H.ritBase || 0; }
   if (!H || !H.board2) ANIM.b2Base = false;
-  $('#board2').innerHTML = H && H.board2 ? H.board2.map((c, i) => flipFx(cardHTML(c, { big:true, win:win.has(c) }), 'b2:' + i, i - (ANIM.b2Count || 0))).join('') : '';
+  $('#board2').innerHTML = H && H.board2 ? H.board2.map((c, i) => i < (H.ritBase || 0) ? cardHTML(c, { big:true }).replace('class="card', 'class="card slotgap') : flipFx(cardHTML(c, { big:true, win:win.has(c) }), 'b2:' + i, i - (ANIM.b2Count || 0))).join('') : '';
   if (H && H.board2) ANIM.b2Count = H.board2.length;
   // chips fly to the winner when a hand ends
   if (H && H.street === 'done' && !H.slow && ANIM.doneFor !== H.num){
     ANIM.doneFor = H.num;
     v.players.forEach((p, i) => {
       if (!(p.won > 0)) return;
-      const [x, y] = SLOTS[slotOf(p, i, v)];
+      const [x, y] = posOf(p, i, v);
       for (let k = 0; k < 4; k++) setTimeout(() => {
-        const d = document.createElement('div'); d.className = 'chipfly'; d.style.left = (744 + k*4) + 'px'; d.style.top = '172px';
+        const d = document.createElement('div'); d.className = 'chipfly'; d.style.left = (POTXY[0] - 14 + k*4) + 'px'; d.style.top = (POTXY[1] - 14) + 'px';
         $('#emotes').appendChild(d);
-        requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (x + 129 - 755) + 'px,' + (y + 46 - 186) + 'px)'; d.style.opacity = '0'; }));
+        requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (x + 129 - POTXY[0]) + 'px,' + (y + 46 - POTXY[1]) + 'px)'; d.style.opacity = '0'; }));
         setTimeout(() => d.remove(), 1000);
       }, 750 + k * 90);
     });
@@ -1828,7 +1919,7 @@ function render(v){
   if (H) v.players.forEach((p, i) => {
     if (!p.inHand || !p.folded || ANIM.folds.has(p.id)) return;
     ANIM.folds.add(p.id);
-    const [x, y] = SLOTS[slotOf(p, i, v)];
+    const [x, y] = posOf(p, i, v);
     const cy = y < 120 ? y + 80 : y - 70;
     [0, 1].forEach(ci => {
       const c = p.id === v.me && p.cards ? p.cards[ci] : null;
@@ -1845,7 +1936,7 @@ function render(v){
   v.players.forEach((p, i) => {
     if (!p.emote || shownEmotes[p.id] === p.emote.id) return;
     const first = shownEmotes[p.id] === undefined; shownEmotes[p.id] = p.emote.id; if (first && renderEmotesSkip) return;
-    const [x, y] = SLOTS[slotOf(p, i, v)];
+    const [x, y] = posOf(p, i, v);
     const d = document.createElement('div'); d.className = 'emote'; d.textContent = p.emote.e; d.style.left = (x + 129) + 'px'; d.style.top = (y + 20) + 'px';
     $('#emotes').appendChild(d); setTimeout(() => d.remove(), 3100);
   });
@@ -1859,6 +1950,7 @@ function render(v){
   if (v.players.some(p => p.id === v.me)) ex += '<button data-x="sitout" class="' + (v.sitOut ? 'hot' : '') + '">' + (v.sitOut ? 'Sitting out: deal me in' : 'Sit out') + '</button>';
   if (v.rebuyOn) ex += '<button data-x="autorebuy" class="' + (v.autoRebuy ? 'hot' : '') + '">Auto-rebuy: ' + (v.autoRebuy ? 'ON' : 'off') + '</button>';
   if (H && H.canRabbit) ex += '<button data-x="rabbit">Rabbit hunt</button>';
+  if (v.canShowOne) ex += '<button class="hot" data-x="showone">Show 1 random card</button>';
   if (v.canShowHand) ex += '<button class="hot" data-x="showhand">Show my cards</button>';
   if ($('#extra').dataset.h !== ex){
     $('#extra').dataset.h = ex; $('#extra').innerHTML = ex;
@@ -1940,9 +2032,10 @@ function renderActions(v){
   }
   const canCheck = my.toCall <= 0, pot = H.pot;
   const canRaise = my.canRaise !== false && my.maxTo > H.cur && my.chips > my.toCall;
-  let h = canCheck ? '<button class="act" data-a="check" style="left:60px;width:230px">Check</button>'
-                   : '<button class="act" data-a="call" style="left:60px;width:230px">Call<small>' + esc(fmtT(my.toCall)) + (my.toCall >= my.chips ? ' · all in' : '') + '</small></button>';
-  if (canRaise) h += '<button class="act" id="raiseOpen" style="left:302px;width:230px">' + (H.cur === 0 ? 'Bet' : 'Raise') + '</button>';
+  const callAll = !canCheck && my.toCall >= my.chips, onlyAll = canRaise && my.minTo >= my.maxTo;
+  let h = canCheck ? '<button class="act" data-a="check" style="left:302px;width:230px">Check</button>'
+                   : '<button class="act' + (callAll ? ' allin' : '') + '" data-a="call" style="left:302px;width:230px">' + (callAll ? 'All in' : 'Call') + '<small>' + esc(fmtT(callAll ? my.chips : my.toCall)) + '</small></button>';
+  if (canRaise) h += '<button class="act' + (onlyAll ? ' allin' : '') + '" id="raiseOpen" style="left:60px;width:230px">' + (onlyAll ? 'All in' : H.cur === 0 ? 'Bet' : 'Raise') + '</button>';
   h += '<button class="act fold" data-a="fold" style="left:598px;width:160px">Fold</button>';
   if (canRaise){
     const half = Math.max(my.minTo, Math.min(my.maxTo, H.cur + Math.floor((pot + my.toCall)/2)));
@@ -1956,7 +2049,8 @@ function renderActions(v){
   el.innerHTML = h;
   const r = $('#amtR'), nIn = $('#amtN'), lbl = $('#amtLbl');
   const fromBox = () => Math.max(my.minTo, Math.min(my.maxTo, Math.round((Number(nIn.value)||0) * V.settings.bb)));
-  const upd = () => { if (lbl) lbl.textContent = fmtT(r ? Number(r.value) : 0); };
+  const upd = () => { if (!lbl) return; const v = r ? Number(r.value) : 0, all = v >= my.maxTo, go = el.querySelector('#raisePanel .go');
+    lbl.textContent = fmtT(v); if (go){ go.classList.toggle('allin', all); go.firstChild.textContent = all ? 'ALL IN ' : (H.cur === 0 ? 'Bet ' : 'Raise to '); } };
   if (r){ r.oninput = () => { nIn.value = toBB(r.value); upd(); }; nIn.oninput = () => { r.value = fromBox(); upd(); }; upd();
     $('#raiseOpen').onclick = () => $('#raisePanel').classList.toggle('hidden'); }
   el.querySelectorAll('.pre button').forEach(b => b.onclick = () => { r.value = b.dataset.p; nIn.value = toBB(b.dataset.p); upd(); });
@@ -2194,6 +2288,8 @@ function renderVol(){
   $('#volBoard').onchange = () => { if (SOUND){ ac(); onBus('board', () => SFX.bruh()); } };
 }
 $('#resumeBtn').onclick = () => send({ t:'pause' });
+$('#ritYes').onclick = () => send({ t:'ritvote', yes:true });
+$('#ritNo').onclick = () => send({ t:'ritvote', yes:false });
 $('#soundBtn').onclick = e => { e.stopPropagation(); hide('sbPop'); renderVol(); $('#volPop').classList.toggle('hidden'); };
 document.addEventListener('click', e => { if (!e.target.closest('#volPop') && !e.target.closest('#soundBtn')) hide('volPop'); });
 
@@ -2215,7 +2311,7 @@ const SIDE = [
   { k:'bombEvery', t:'num', l:'Bomb pot every N hands', d:'Everyone antes, no preflop betting. 0 = off' },
   { k:'bombAnte', t:'num', l:'Bomb pot ante', d:'Big blinds per player', show:S=>S.bombEvery > 0 },
   { k:'straddle', t:'bool', l:'Straddle', d:'Player after the big blind posts 2× big blind (3+ players)' },
-  { k:'rit', t:'bool', l:'Run it twice', d:'When everyone is all in, deal two boards and split the pot' },
+  { k:'rit', t:'bool', l:'Run it twice', d:'When everyone is all in, the players are asked. All say yes: two boards, pot split' },
   { h:'Game' },
   { k:'turnTime', t:'num', l:'Turn timer (seconds)', d:'When it runs out your time bank kicks in. 0 = off' },
   { k:'timeBank', t:'num', l:'Time bank (seconds)', d:'Extra thinking time per player, +5s each hand', show:S=>S.turnTime > 0 },
