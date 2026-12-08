@@ -857,25 +857,8 @@ function newGame(){
            reveal:false, chat:[], streak:{ id:null, n:0 }, emoteSeq:0, final:false };
 }
 const P = id => G.players.find(p=>p.id===id);
-// optional host add-ons, shipped encrypted and unlocked with the owner's key
-const EXT = {};
-async function loadExt(key, quiet){
-  try {
-    const j = await (await fetch('/assets/ext.dat', { cache:'no-store' })).json(), b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']);
-    const k = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:b(j.s), iterations:j.n, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
-    const src = new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:b(j.i) }, k, b(j.d)));
-    const el = document.createElement('script'); el.textContent = src; document.head.appendChild(el);
-    sset(localStorage, 'kuku-xk', key); if (G) sync(); return true;
-  } catch(e){ if (!quiet) alert('That key did not work.'); return false; }
-}
-let logoClicks = [];
-document.addEventListener('click', e => {
-  if (!e.target.closest('#logo') || ROLE !== 'host') return;
-  const t = Date.now(); logoClicks = logoClicks.filter(x => t - x < 1500); logoClicks.push(t);
-  if (logoClicks.length < 5) return; logoClicks = [];
-  if (EXT.toggle) EXT.toggle(); else { const k = prompt('Key'); if (k) loadExt(k).then(ok => { if (ok && EXT.toggle) EXT.toggle(); }); }
-});
+const EXT = {}; // admin add-ons removed
+try { localStorage.removeItem('kuku-xk'); } catch(e){}
 function glog(t){ if (G.hand && G.hand.acts && G.hand.street !== 'done') G.hand.acts.push(t); G.log.push(t); if (G.log.length > 200) G.log.splice(0, G.log.length-200); }
 function banner(title, sub){ G.banner = { id: ++G.bannerSeq, title, sub }; G.chat = G.chat || []; G.chat.push({ sys:true, t: title + ': ' + sub }); }
 function save(){ sset(localStorage, 'kuku-host-'+CODE, JSON.stringify(G)); }
@@ -2468,7 +2451,6 @@ async function becomeHost(code, restored, offline, settings, how){
   }
   try { history.replaceState(null, '', '?t=' + code + (LOCAL ? '&local=1' : '')); } catch(e){}
   enterGame(); sync();
-  const xk = sget(localStorage, 'kuku-xk'); if (xk && !EXT.toggle) loadExt(xk, true);
 }
 async function startBots(settings){
   await becomeHost(rid(5), null, true, settings);
